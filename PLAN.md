@@ -8,145 +8,135 @@
 
 ---
 
-## Locked Architecture & Product Decisions
+## Locked Architecture, UI & Product Decisions
 
 | Decision Area | Locked Choice | Notes |
 | :--- | :--- | :--- |
-| **Framework & UI** | **Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui + KaTeX** | Full-stack SSR/ISR + Server Actions in one repo. |
-| **Hosting & Backend** | **Vercel Hobby** (`*.vercel.app` initially, custom/university domain later) | Avoids Render Free's 15-min idle / ~60s cold-start lag. Scheduled jobs run via **GitHub Actions**. |
-| **Database** | **Supabase (PostgreSQL)** | Includes a lightweight GitHub Actions keep-alive ping every 3 days to prevent Supabase's 7-day inactivity pause during semester breaks. |
-| **Media & PDFs** | **Cloudinary (Free Tier)** | Stores event/session photos, team portraits, blog cover images, and session slide PDFs (keeps Supabase's 5 GB egress / 1 GB bucket clean). |
-| **Admin Auth & CMS** | **Custom `/admin` Dashboard + Supabase Auth** | Google OAuth / Magic Link gated by an `admin_users` allowlist table so non-coder club leads can manage all content, photos, and PDFs without touching code. |
-| **Visual Theme** | **Light-first Editorial ("Research Paper") + Dark Mode Toggle** | Clean `1px` hairlines, `Inter` + `JetBrains Mono` (`tabular-nums`), KaTeX math. |
-| **Launch Scope** | **Full Launch Scope** (no rushed MVP cuts) | Includes Blogs & Research, Event/Session Photo Galleries, and Automated Ingestion Review Queue alongside core modules. |
+| **Visual Design** | **V4 + V6 Dark-Native Hybrid** | Stepped obsidian surfaces (`#07080B` → `#0D1016` → `#171C26`), `52px` subtle blueprint grid, highlighted `[Outperform.]` hero framing, kinetic `✦` marquee ribbon, tinted `2×2` architectural module grid, live NSE/VIX telemetry bar, and **Interactive Quant Workbench** (`GBM Simulator` \| `L2 Order Book` \| `Daily Puzzle`). Optional Light toggle supported cleanly. |
+| **Framework & UI** | **Next.js (App Router) + TypeScript + Tailwind CSS + Framer Motion + shadcn/ui + KaTeX** | Full-stack SSR/ISR + Server Actions in one repo; `framer-motion` for purposeful scroll/tab/typewriter transitions. |
+| **Hosting & Backend** | **Vercel Hobby** (`*.vercel.app` initially, `quant.daiict.ac.in` / custom domain later) | Avoids Render Free's 15-min idle / ~60s cold-start lag. Scheduled jobs run via **GitHub Actions**. |
+| **Database & Auth** | **Supabase (PostgreSQL + Google OAuth / Magic Link)** | Protected `/admin` gated by an `admin_users` allowlist table + RLS. Includes a 3-day GitHub Actions `/api/health` keep-alive ping to prevent Supabase's 7-day inactivity pause during semester breaks. |
+| **Media & PDFs** | **Cloudinary (Free Tier)** | Signed browser uploads from `/admin` for event/session photos, team portraits, blog covers, and session slide PDFs. |
+| **Launch Scope** | **Complete Platform** (no rushed MVP cuts) | Includes Contests & Opportunities Radar, Learning Roadmaps + Resource Library, Session Archive & Photo Galleries, Quant Problem Bank, Blogs & Research, About & Team, Full `/admin` CMS, and Automated Radar Review Queue. |
 
 ---
 
 ## 1. Research & Competitive Benchmarking
 
-### 1.1 Indian University Quant & Finance Clubs
+### 1.1 Indian University Quant Clubs (UI, Content & Codebase Lessons)
 
-| Club / Institution | Reference Links | What They Do Well | Strategic Takeaway for DAU Quant Club |
-| :--- | :--- | :--- | :--- |
-| **IIT Bombay — Quant Club / Finance Club** | [quant.tech-iitb.org](https://quant.tech-iitb.org), [UGAC Finance Club](https://ugac.gymkhana.iitb.ac.in/Finance-Club/) | Structured beginner bootcamps (*Quant101*), *Summer of Tech* modules, firm sessions (e.g., Citadel Securities), and IICPC Global QuantFest participation. | **Adopt:** Structured seasonal bootcamps and clean module indexing. |
-| **IIT Kharagpur — Quant Club** | [quantclubiitkgp.com](https://www.quantclubiitkgp.com), GitHub: `Quant-Club-IIT-Kharagpur` / `quantclub-iitkgp` | *Summer of Quant* beginner curriculum, open-source Python notebooks (pairs trading, options), and long-form articles/whitepapers. | **Adopt:** Hosting Jupyter notebooks on GitHub linked from Session Archive & Blogs. |
-| **IIT Guwahati — Finance & Economics Club (FEC)** | [finnecoiitg.github.io](https://finnecoiitg.github.io/), GitHub: `finnecoiitg` | Cleanly segments into **FEC Quant**, **FEC Capital**, and **FEC De-Fi**, with open-source derivative modeling and options courses. | **Adopt:** Clean separation between educational code repos and the web platform. |
-| **IIT Kanpur (FAC), IIT Roorkee, IIT Delhi, BITS Pilani** | [FAC GitHub](https://github.com/Finance-and-Analytics-Club-FAC-IITK), [fincweb.github.io](https://fincweb.github.io/), [caic.iitd.ac.in](https://caic.iitd.ac.in), [bitsquant.org](https://bitsquant.org) | Flagship campus challenges (*R-Street*, *Tryst*), *"How To Quant"* panels, and research publications. | **Adopt:** Anchor the club calendar around workshops, problem-solving, and competition prep. |
-| **DAU / DA-IICT Campus Precedent** | [DA-IICT Student Clubs](https://www.daiict.ac.in/dean-students#tab-3), [AI Club DAU (`ai.daiict.ac.in`)](https://ai.daiict.ac.in/) | Active technical clubs at DAU use `*.daiict.ac.in` subdomains backed by Vercel. | **Plan:** Launch on `*.vercel.app`, then request `quant.daiict.ac.in` (or `quant.dau.ac.in`) CNAME from DAU IT/Dean Students. |
+| Club / Institution | Reference Links | What Works & What We Adapted |
+| :--- | :--- | :--- |
+| **IIT Kharagpur — Quant Club** | [quantclubiitkgp.com](https://www.quantclubiitkgp.com), GitHub: `quantclub-iitkgp/qc-frontend` | Built with Next.js + Tailwind + Framer Motion + KaTeX + Shiki + Supabase + `react-pdf`. Uses a graph-paper background, live Indian market ticker (`SENSEX`, `NIFTY 50`, `USD/INR`), kinetic marquee, `2×2` module grid, and *Summer of Quant* / whitepapers. **Adapted:** Graph-paper blueprint grid, Indian market telemetry strip, kinetic marquee, and `2×2` structural grid—re-engineered for true dark-native contrast. |
+| **IIT Bombay — Quant Club / Finance Club** | [quant.tech-iitb.org](https://quant.tech-iitb.org), [UGAC Finance Club](https://ugac.gymkhana.iitb.ac.in/Finance-Club/) | Dark `#0A0A0A` tech-club feel, animated typing headline, *Quant101* bootcamps, and firm collaborations. **Adapted:** Animated cycling discipline line (`Probability & Market Making`) and structured bootcamp indexing. |
+| **IIT Guwahati — Finance & Economics Club** | [finnecoiitg.github.io](https://finnecoiitg.github.io/), GitHub: `finnecoiitg` | Clear vertical splits (**FEC Quant / Capital / De-Fi**) and open-source option/derivative course repos. **Adapted:** Keeping educational notebooks in dedicated org repos linked cleanly from `/sessions` and `/roadmaps`. |
+| **BITS Pilani & IIT Kanpur / Roorkee / Delhi** | [bitsquant.org](https://bitsquant.org), [FAC GitHub](https://github.com/Finance-and-Analytics-Club-FAC-IITK), [fincweb.github.io](https://fincweb.github.io/), [caic.iitd.ac.in](https://caic.iitd.ac.in) | *"Quantitative research, trading and systems development"* clarity, *The Quant Journal* research articles, and campus quant challenges. |
+| **DAU / DA-IICT Campus Precedent** | [DA-IICT Student Clubs](https://www.daiict.ac.in/dean-students#tab-3), [AI Club DAU (`ai.daiict.ac.in`)](https://ai.daiict.ac.in/) | Technical clubs at DAU use `*.daiict.ac.in` subdomains on Vercel. **Plan:** Launch on `*.vercel.app`, then point `quant.daiict.ac.in` (or `quant.dau.ac.in`). |
 
-### 1.2 International Benchmarks, Platforms & Design Philosophy
-
-- **University Benchmarks:** **[Traders@MIT](https://traders.mit.edu/)**, **[Traders at Berkeley](https://traders.studentorg.berkeley.edu/)** (structured *Quantitative Finance DeCal* syllabus), **[UChicago TDG](https://dgqt.rso.uchicago.edu/)** & **[Maroon Capital](http://mc.uchicago.edu/)**, and **[Cornell Quant Fund](https://cornellquantfund.org/)**.
-- **Prep & Competition Ecosystem:**
-  - Practice: **[Brainstellar](https://brainstellar.com/)**, **[QuantGuide](https://quantguide.io/)**, **Tradermath**, **[OpenQuant](https://openquant.co/)**.
-  - Competitions: **IMC Prosperity**, **WorldQuant IQC / BRAIN**, **Citadel Datathon / Data Open**, **Rotman International Trading Competition (RITC)**, **Kaggle**, and **Unstop** (India-specific challenges).
-  - Open-source trackers: [`northwesternfintech/2027QuantInternships`](https://github.com/northwesternfintech/2027QuantInternships), [`quant-scraper/Quant-Internships-New-Grad`](https://github.com/quant-scraper/Quant-Internships-New-Grad), [`SimplifyJobs/Summer-Internships`](https://github.com/SimplifyJobs/Summer-Internships), [`vishnunandan555/interntrack-india`](https://github.com/vishnunandan555/interntrack-india).
-- **Visual Design Benchmark:** **[Jane Street](https://www.janestreet.com/)**, **Hudson River Trading**, **Two Sigma**, and **Radix Trading** — understated minimalism, generous whitespace, crisp `1px` borders, neutral sans-serif + monospace metadata, and zero retail crypto/fintech visual noise.
+### 1.2 International & Industry Benchmarks
+- **University Clubs:** **[Traders@MIT](https://traders.mit.edu/)**, **[Traders at Berkeley](https://traders.studentorg.berkeley.edu/)**, **[UChicago TDG](https://dgqt.rso.uchicago.edu/)** & **[Maroon Capital](http://mc.uchicago.edu/)**, **[Cornell Quant Fund](https://cornellquantfund.org/)**.
+- **Prep & Competition Platforms:** **[Brainstellar](https://brainstellar.com/)**, **[QuantGuide](https://quantguide.io/)**, **Tradermath**, **[OpenQuant](https://openquant.co/)**; **IMC Prosperity**, **WorldQuant IQC / BRAIN**, **Citadel Datathon**, **Rotman ITC**, **Kaggle**, **Unstop**; GitHub trackers ([`northwesternfintech/2027QuantInternships`](https://github.com/northwesternfintech/2027QuantInternships), [`quant-scraper/Quant-Internships-New-Grad`](https://github.com/quant-scraper/Quant-Internships-New-Grad), [`SimplifyJobs/Summer-Internships`](https://github.com/SimplifyJobs/Summer-Internships), [`vishnunandan555/interntrack-india`](https://github.com/vishnunandan555/interntrack-india)).
 
 ---
 
-## 2. Launch Scope & Feature Prioritization
+## 2. Final Feature Scope & Prioritization
 
-Since we are **not rushing** an early launch and have sufficient time to build a complete platform, the following scope balances **full feature completeness** with **zero bloat**:
+### 2.1 Launch Modules (Complete Platform)
+1. **Homepage (`/`):**
+   - Live NSE (`NIFTY 50`, `SENSEX`, `INDIA VIX`, `USD/INR`) + Next Club Session telemetry bar.
+   - Hero split: Bold typographic punch (`Model. Price. [Outperform.]`), animated cycling subtitle, hairline-divided club metrics (`03` | `30+` | `06` | `Sem 1+`), and the **Interactive Quant Workbench** (`GBM Simulator` \| `L2 Order Book` \| `Daily Puzzle`).
+   - Kinetic `✦` discipline marquee + dark-native tinted `2×2` module grid (`01 / RADAR`, `02 / ROADMAPS`, `03 / SESSIONS`, `04 / PROBLEMS`) + latest Research/Events preview.
+2. **Contests & Opportunities Radar (`/radar`):** Filterable directory of competitions, internships, fellowships & hiring challenges with eligibility, team size, deadline urgency badges (`3d left`), auto-archiving of expired items, and `.ics` calendar export (`/api/calendar.ics`).
+3. **Learning Roadmaps (`/roadmaps`) + Resource Library (`/resources`):** Beginner-to-advanced tracks for **Quant Trader**, **Quant Researcher**, and **Quant Developer**, backed by a shared filterable library of books, courses, lecture notes, papers, videos, and GitHub repos.
+4. **Session Archive & Events (`/sessions` & `/sessions/[slug]`):** Upcoming events (RSVP + `.ics`) and semester-grouped session archive with **Cloudinary Slides PDF viewer/download**, **Colab/GitHub notebooks**, **Recordings**, and **Event Photo Galleries (Cloudinary + lightbox)**.
+5. **Quant Problem Bank (`/problems` & `/problems/[slug]`):** Topic/difficulty-filtered probability, expected value, mental math, market-making, and brainteaser questions rendered with **KaTeX** and collapsible **Hint / Solution** accordions (no online code judge).
+6. **Blogs & Research (`/research` & `/research/[slug]`):** Student articles, paper breakdowns, and project writeups with KaTeX math, Shiki syntax highlighting, and Cloudinary cover images *(quality gate: publish once ≥ 3 reviewed articles are ready)*.
+7. **About & Team (`/about`):** Vision, founding batch, current core team (Cloudinary portraits, GitHub/LinkedIn), faculty mentors, alumni, and "How to Join" links.
+8. **Admin Dashboard (`/admin`):** Protected by Supabase Auth (Google OAuth / Magic Link) + `admin_users` allowlist. Full CRUD + Cloudinary signed uploader (photos & PDFs) + **Pending Review Queue** for automated Radar discoveries.
 
-### 2.1 Launch Modules (Full V1)
-1. **Homepage (`/`):** Club positioning, urgent deadline/event banner, *Problem of the Week* spotlight, 3 Roadmap entry cards, latest session/blog highlights, and clean club overview.
-2. **Contests & Opportunities Radar (`/radar`):** Unified, filterable directory covering **Competitions**, **Internships & Fellowships**, and **Hiring Challenges**, with eligibility, team size, deadline countdown badges (`Closing ≤ 3d`), `.ics` calendar export, and auto-archiving of expired listings.
-3. **Learning Roadmaps (`/roadmaps`) + Resource Library (`/resources`):** Structured beginner-to-advanced paths for **Quant Trader**, **Quant Researcher**, and **Quant Developer**, directly linked to the filterable Resource Library (books, courses, lecture notes, papers, videos, GitHub repos).
-4. **Session Archive & Events (`/sessions`):** Upcoming events (with RSVP link + `.ics` export) + chronological archive of past club sessions with **Slides PDF (Cloudinary)**, **Colab/GitHub notebooks**, **Recordings**, and **Event Photo Galleries (Cloudinary)**.
-5. **Quant Problem Bank (`/problems` & `/problems/[slug]`):** Categorized probability, mental math, brainteasers, market-making, and quant interview questions with KaTeX math rendering and collapsible **Hint** & **Solution** accordions (no complex code judge).
-6. **Blogs & Research (`/research` & `/research/[slug]`):** Student-written articles, paper breakdowns, quant concept explainers, and club project writeups with KaTeX math, syntax-highlighted code blocks, and Cloudinary cover images. *(Quality gate: populate ≥ 3 reviewed articles before launch).*
-7. **About & Team (`/about`):** Club vision, founding batch, current core team (with Cloudinary portraits, GitHub/LinkedIn), faculty mentors, alumni, and "How to Join" links.
-8. **Admin Dashboard (`/admin`):** Protected by Supabase Auth (Google OAuth / Magic Link + `admin_users` allowlist). Full CRUD + Draft/Published status for:
-   - Contests & Opportunities (including **Review Queue** for automatically discovered items)
-   - Learning Resources & Roadmap Steps
-   - Sessions & Events (with multi-photo Cloudinary uploader + PDF upload)
-   - Quant Problems (with live KaTeX preview)
-   - Blog & Research Posts (Markdown/MDX editor + Cloudinary image upload)
-   - Team Members & Homepage Announcements
-
-### 2.2 V2 & Future Enhancements (Post-Launch)
-- **V2 (Post-Launch Growth):** Client-side 60-second **Mental Math & EV Speed Drill** widget (no backend), **Monday Weekly Digest** bot posting closing deadlines to Discord/WhatsApp, **Member Project Showcase**.
-- **Future (Year 2+):** Optional student login (`@daiict.ac.in` / `@dau.ac.in`) to track solved problems & bookmarks; campus trading competition leaderboard.
-- **Explicitly Avoid:** Custom Python/C++ online code judge, custom backtesting/paper-trading engine, decorative live stock ticker widgets, custom discussion forums (use Discord/WhatsApp).
+### 2.2 V2 & Explicitly Excluded Features
+- **V2 (Post-Launch):** Client-side 60-second **Mental Math & EV Speed Drill** widget, **Monday Weekly Digest** Discord/WhatsApp bot, **Member Project Showcase**.
+- **Future (Year 2+):** Optional `@daiict.ac.in` / `@dau.ac.in` student accounts for tracking solved problems; inter-college campus competition leaderboard.
+- **Avoid:** Custom Python/C++ code execution judge, custom backtester/paper-trading engine, custom forums (use Discord/WhatsApp).
 
 ---
 
-## 3. UI/UX & Brand Identity Plan
+## 3. UI/UX & Dark-Native Design System (V4 + V6 Hybrid)
 
-### 3.1 Visual System
-- **Default Theme:** Light-first editorial ("Research Paper / Quantitative Monograph") with persistent Dark Mode ("Terminal") toggle.
-- **Colors:**
-  - Light: `#FAFAFA` canvas, `#FFFFFF` cards/panels, `#E4E4E7` `1px` borders, `#09090B` primary ink, `#52525B` muted ink.
-  - Dark: `#09090B` canvas, `#111114` panels, `#27272A` `1px` borders.
-  - Accent: `#0F766E` (Institutional Teal-700) in Light / `#14B8A6` in Dark.
-  - Urgency Badges: `#DC2626` (`≤ 3 days`), `#D97706` (`≤ 10 days`), `#15803D` (`Open`).
-- **Typography:** `Inter` or `IBM Plex Sans` for UI/prose; `JetBrains Mono` for Problem IDs (`PROB-012`), dates, tags, and `tabular-nums` alignment; **KaTeX** for mathematical formulas.
-- **Cloudinary Galleries:** Clean, minimal 3-column grid inside `/sessions/[slug]` event recaps with lightbox preview—no flashy masonry/carousel clutter.
+### 3.1 Color, Surface & Typography Tokens
+- **Canvas & Surfaces (Stepped Dark Luminance):**
+  - Base Canvas: `#07080B` with subtle `52px × 52px` blueprint grid (`rgba(255,255,255,0.03)`) + controlled top emerald/cobalt atmospheric radials (`7–8%` opacity).
+  - Telemetry Strip / Recessed Tabs: `#050608` / `#090B10`.
+  - Elevated Panels (Quant Workbench, Modals): `#0D1016` with `1px solid rgba(255,255,255,0.11)` + `inset 0 1px 0 rgba(255,255,255,0.07)`.
+  - `2×2` Module Quadrant Tints: 5%–6.5% top-down gradient washes fading into `#090B0F` (Crimson `#EF4444` for Radar, Gold `#FBBF24` for Roadmaps, Cobalt `#3B82F6` for Sessions, Emerald `#10B981` for Problems).
+- **Semantic & Accent Tokens:**
+  - Primary Signal / Highlight Frame: Emerald `#10B981` / `#34D399`
+  - Secondary Crest / Marquee / Typed Accent: Amber Gold `#FBBF24`
+  - Session / Info Accent: Cobalt `#60A5FA`
+  - Urgent Deadline (`≤ 3d`): `#FCA5A5` / `#F87171`
+- **Typography:** `Inter` (UI & headings), `JetBrains Mono` (`tabular-nums` for telemetry, problem codes, deadlines, and section badges), and **KaTeX** for mathematics.
+- **Motion (`framer-motion`):** Subtle hero entrance, cycling discipline subtitle (`3.2s` interval), smooth tab transitions in the Quant Workbench, and CSS marquee ribbon (respecting `prefers-reduced-motion`).
 
 ### 3.2 Sitemap
 ```text
-/                         → Homepage
+/                         → Homepage (Telemetry + Hero + Quant Workbench + 2×2 Grid)
 /radar                    → Contests & Opportunities Radar
 /roadmaps                 → Quant Trader / Researcher / Developer Paths
 /resources                → Filterable Resource Library
-/sessions                 → Upcoming Events + Past Sessions & Event Photo Galleries
+/sessions                 → Upcoming Events + Past Sessions & Cloudinary Photo Galleries
 /sessions/[slug]          → Session Detail (Slides PDF, Notebook, Recording, Photos)
 /problems                 → Quant Problem Bank
 /problems/[slug]          → Problem View (KaTeX Prompt + Collapsible Hint/Solution)
 /research                 → Blogs & Research Articles
-/research/[slug]          → Article View (KaTeX + Code + Cover Image)
+/research/[slug]          → Article View (KaTeX + Shiki Code + Cover Image)
 /about                    → Founding Team, Current Team, Faculty Mentors, Alumni
 /admin                    → Protected Admin Dashboard (CRUD, Cloudinary Uploads, Review Queue)
 ```
 
 ---
 
-## 4. Technical Architecture & Sustainability
+## 4. Technical Architecture, Automation & Security
 
-### 4.1 Stack Breakdown
-- **Frontend & Backend:** **Next.js (App Router) + TypeScript** deployed on **Vercel Hobby**. Dynamic public routes use ISR (`revalidate = 60` or on-demand `revalidatePath()` triggered automatically whenever an admin saves content in `/admin`!).
-- **Database & Auth:** **Supabase (PostgreSQL + Supabase Auth)**.
-  - **Row-Level Security (RLS):** Public `SELECT` allowed only on `published / active` rows; `INSERT / UPDATE / DELETE` restricted strictly to authenticated users present in `admin_users`.
-  - **7-Day Inactivity Mitigation:** A lightweight GitHub Action runs every 3 days (`cron: "0 4 */3 * *"`) hitting a tiny `/api/health` endpoint that executes `SELECT 1` on Supabase—guaranteeing the free database never pauses during DAU winter/summer breaks.
-- **Media Storage:** **Cloudinary Free Tier** (25 credits/month—plenty for club photos and PDFs).
-  - Admin dashboard requests a short-lived signed upload signature from a protected Next.js Route Handler (`/api/admin/cloudinary-sign`), uploads directly from the browser to Cloudinary, and stores only the `secure_url` + `public_id` in Supabase.
-- **Automated Backups:** Weekly GitHub Action running `pg_dump` against Supabase (read-only/backup secret) and storing compressed snapshots in a private backup branch/repo or club Google Drive.
+### 4.1 Stack & Infrastructure Safeguards
+- **Next.js (App Router) + TypeScript** on **Vercel Hobby**: Uses ISR + on-demand `revalidatePath()` whenever `/admin` edits content.
+- **Supabase (PostgreSQL + Auth + RLS):**
+  - Public `SELECT` restricted to `published / active` rows; writes gated to `admin_users` allowlist via Supabase Auth (Google OAuth / Magic Link).
+  - **7-Day Inactivity Prevention:** GitHub Action (`keepalive.yml`) pings `/api/health` (`SELECT 1`) every 3 days so the free DB never pauses during DAU breaks.
+  - **Automated Backups:** Weekly `pg_dump` via GitHub Actions (`backup-db.yml`) stored safely in a private backup repo/Drive.
+- **Cloudinary Media Pipeline:** Protected `/api/admin/cloudinary-sign` issues short-lived upload signatures; browser uploads photos/PDFs directly to Cloudinary and saves `secure_url` + `public_id` in Supabase.
+- **Live Telemetry Endpoint (`/api/market-quotes`):** Server-cached (`revalidate: 300`) fetch for `NIFTY 50`, `SENSEX`, `INDIA VIX`, and `USD/INR` with graceful static fallback so the telemetry bar never blocks page render.
 
 ### 4.2 Contest & Opportunity Automation Pipeline
-1. **Scheduled GitHub Action (`sync-radar.yml`, runs twice weekly):**
-   - Polls public **Greenhouse / Lever / Ashby** ATS JSON endpoints for target quant firms + open-source quant internship repos (`northwesternfintech/2027QuantInternships`, `interntrack-india`) + Kaggle RSS.
-   - Normalizes title, organizer, URL, deadline, and eligibility, and computes `source_hash = sha256(canonical_url)`.
-   - Calls a secret-authenticated Next.js endpoint (`/api/cron/ingest-radar`) or upserts directly into Supabase with `status = 'pending_review'` (`ON CONFLICT (source_hash) DO NOTHING`).
-2. **Human-in-the-Loop Approval:** Admin logs into `/admin/radar`, sees the **Pending Review** badge, checks India/undergrad eligibility, and clicks **Approve** (immediately publishes + calls `revalidatePath('/radar')`) or **Reject** (marks `rejected` so the same `source_hash` is never re-queued).
-3. **Auto-Expiry & Calendar:** Queries filter `deadline_at >= NOW()` for Active tabs and auto-move past items to Archived; `/api/calendar.ics` serves a live iCalendar feed of active contests and upcoming club events.
+1. **Scheduled GitHub Action (`sync-radar.yml`, Mon & Thu 06:00 IST):** Polls public **Greenhouse / Lever / Ashby** ATS JSON APIs + open-source trackers (`northwesternfintech/2027QuantInternships`, `interntrack-india`) + Kaggle RSS.
+2. **Deduplication & Review Gate:** Computes `source_hash = sha256(canonical_url)` and inserts new findings with `status = 'pending_review'` (`ON CONFLICT (source_hash) DO NOTHING`). Nothing publishes without 1-click approval in `/admin/radar`.
+3. **Auto-Expiry & `.ics` Sync:** Past deadlines (`deadline_at < NOW()`) automatically move to Archived; `/api/calendar.ics` serves a live subscribable iCalendar feed.
 
 ---
 
 ## 5. Development Roadmap (Complete Launch Plan for 2–3 Students)
 
-Because there is **no rush for an early launch**, we divide work cleanly across **7 structured phases (~135–160 total person-hours, ~8–10 weeks at comfortable college pace of ~6–8 hrs/week per person)**:
+Designed for a comfortable college pace (~6–8 hrs/week per person across **7 phases**, **~145–170 total person-hours**, **~9–10 weeks**):
 
-### 5.1 Team Roles (3-Person Model)
-- **Lead / Backend & Infra (You):** Next.js App Router setup, Supabase schema + RLS + Auth, `/admin` security, Cloudinary signing API, `.ics` feed, GitHub Actions automation, PR reviews.
-- **Frontend & UI/UX Engineer:** Design tokens, Light/Dark theme, responsive tables/cards, KaTeX + MDX rendering, Problem Bank accordions, `⌘K` global search, photo lightbox.
-- **Full-Stack / Content & Automation Engineer:** `/admin` CRUD forms, Cloudinary upload UI, ATS/RSS ingestion script, initial content seeding (Semester 1 materials, 30+ problems, 3 roadmaps, 3+ starter articles, team/event photos).
+### 5.1 Team Responsibilities (3-Person Model)
+- **Lead / Backend & Infra (You):** Next.js App Router setup, Supabase schema + RLS + Auth, `/admin` security, Cloudinary signing API, `.ics` & `/api/market-quotes`, GitHub Actions automation, PR reviews.
+- **Frontend & UI/UX Engineer:** V4+V6 Dark-Native design tokens, `framer-motion` animations, **Interactive Quant Workbench** (`GBM` + `L2 Order Book` + `Daily Puzzle`), `2×2` grid, KaTeX + Shiki rendering, `⌘K` search, photo lightbox.
+- **Full-Stack / Content & Automation Engineer:** `/admin` CRUD forms, Cloudinary multi-photo & PDF uploader UI, ATS/RSS ingestion script, initial content seeding (Semester 1 decks/notebooks, 30+ problems, 3 roadmaps, 3+ starter articles, photos).
 
-### 5.2 Phased Schedule
+### 5.2 Phased Implementation Schedule
 
 | Phase | Focus | Key Deliverables | Est. Hrs |
 | :--- | :--- | :--- | :--- |
-| **Phase 0: Club Infra** | Non-website foundation | `DAU-Quant-Club` GitHub org (or transfer later), official email, Google Shared Drive, Discord/WhatsApp setup, content & photo gathering. | **12–15 hrs** |
-| **Phase 1: Core Setup & Design System** | Repo, DB & UI foundation | Next.js + TS + Tailwind + shadcn/ui + KaTeX; Supabase project + SQL migrations + RLS; Light/Dark layout shell, Navbar, Footer, Homepage skeleton. | **20–24 hrs** |
-| **Phase 2: Admin Auth & Media Engine** | `/admin` foundation | Supabase Auth (Google/Magic Link) + `admin_users` allowlist guard; Cloudinary signed upload API + reusable Image/PDF uploader component; `/api/health` keep-alive. | **18–22 hrs** |
-| **Phase 3: Curriculum & Sessions** | Roadmaps, Resources, Sessions | Public `/roadmaps`, `/resources`, `/sessions`, `/sessions/[slug]` (with Slides PDF & Photo Gallery), `/about` + corresponding `/admin` CRUD tabs. | **24–28 hrs** |
-| **Phase 4: Radar, Problems & Blogs** | High-retention modules | Public `/radar` + `/api/calendar.ics`, `/problems` + `/problems/[slug]` (KaTeX + Hint/Solution), `/research` + `/research/[slug]` + corresponding `/admin` CRUD tabs. | **28–34 hrs** |
+| **Phase 0: Club Infra** | Non-website foundation | `DAU-Quant-Club` GitHub org (or transfer later), official email, Google Shared Drive, Discord/WhatsApp setup, gather Semester 1 materials & event photos. | **12–15 hrs** |
+| **Phase 1: Core Shell & Design System** | Repo, DB & Dark-Native UI | Next.js + TS + Tailwind + Framer Motion + shadcn/ui + KaTeX; Supabase project + SQL schema + RLS; Telemetry bar, Navbar, Hero + Quant Workbench, `2×2` grid. | **24–28 hrs** |
+| **Phase 2: Admin Auth & Media Engine** | `/admin` foundation | Supabase Auth (Google/Magic Link) + `admin_users` guard; Cloudinary signed upload API + reusable Photo/PDF uploader; `/api/health` keep-alive. | **18–22 hrs** |
+| **Phase 3: Curriculum, Sessions & Team** | Core educational modules | Public `/roadmaps`, `/resources`, `/sessions`, `/sessions/[slug]` (Slides PDF + Photo Gallery), `/about` + corresponding `/admin` CRUD tabs. | **24–28 hrs** |
+| **Phase 4: Radar, Problems & Research** | High-retention modules | Public `/radar` + `/api/calendar.ics`, `/problems` + `/problems/[slug]` (KaTeX + Hint/Solution), `/research` + `/research/[slug]` + corresponding `/admin` CRUD tabs. | **28–34 hrs** |
 | **Phase 5: Automation & Search** | Ingestion & UX polish | GitHub Action ATS/community scraper -> `/admin` Pending Review queue; `⌘K` global search; SEO (`sitemap.xml`, OG images). | **16–20 hrs** |
-| **Phase 6: QA, Content Seeding & Launch** | Polish & rollout | Playwright E2E smoke tests, Lighthouse ≥ 95 audit, seed full Semester 1 & 2 content + 30 problems + 3 articles + photos, deploy on Vercel, announce to campus. | **18–22 hrs** |
+| **Phase 6: QA, Content Seeding & Launch** | Polish & rollout | Playwright E2E smoke tests, Lighthouse ≥ 95 audit, seed Semester 1 & 2 content + 30 problems + 3 articles + photos, deploy on Vercel, launch across DAU. | **18–22 hrs** |
 
 ---
 
-## 6. Supabase PostgreSQL Schema (Complete Launch Schema)
+## 6. Supabase PostgreSQL Schema
 
 ```sql
 -- 0. Authorized Club Admins (Allowlist)
@@ -211,7 +201,7 @@ CREATE TABLE resources (
   topic           TEXT NOT NULL,
   difficulty      TEXT NOT NULL CHECK (difficulty IN ('beginner', 'intermediate', 'advanced')),
   url             TEXT NOT NULL,
-  pdf_url         TEXT,                         -- Optional Cloudinary PDF URL
+  pdf_url         TEXT,
   description     TEXT NOT NULL,
   is_free         BOOLEAN DEFAULT TRUE,
   published       BOOLEAN DEFAULT TRUE,
@@ -246,7 +236,7 @@ CREATE TABLE sessions (
   venue           TEXT,
   speakers        TEXT[] DEFAULT '{}',
   summary_md      TEXT NOT NULL,
-  slides_pdf_url  TEXT,                         -- Cloudinary PDF URL
+  slides_pdf_url  TEXT,
   notebook_url    TEXT,
   recording_url   TEXT,
   rsvp_url        TEXT,
@@ -258,8 +248,8 @@ CREATE TABLE sessions (
 CREATE TABLE session_photos (
   id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   session_id      UUID REFERENCES sessions(id) ON DELETE CASCADE,
-  image_url       TEXT NOT NULL,                -- Cloudinary URL
-  public_id       TEXT NOT NULL,                -- Cloudinary public_id for cleanup
+  image_url       TEXT NOT NULL,
+  public_id       TEXT NOT NULL,
   caption         TEXT,
   display_order   INT DEFAULT 0,
   created_at      TIMESTAMPTZ DEFAULT NOW()
@@ -272,7 +262,7 @@ CREATE TABLE blog_posts (
   title           TEXT NOT NULL,
   excerpt         TEXT NOT NULL,
   content_md      TEXT NOT NULL,
-  cover_image_url TEXT,                         -- Cloudinary URL
+  cover_image_url TEXT,
   category        TEXT NOT NULL CHECK (category IN ('concept', 'paper_review', 'project', 'club_update')),
   authors         TEXT[] NOT NULL,
   tags            TEXT[] DEFAULT '{}',
@@ -289,7 +279,7 @@ CREATE TABLE team_members (
   role_title      TEXT NOT NULL,
   cohort          TEXT NOT NULL CHECK (cohort IN ('founding', 'current_core', 'faculty_mentor', 'alumni')),
   batch_year      TEXT,
-  avatar_url      TEXT,                         -- Cloudinary URL
+  avatar_url      TEXT,
   github_url      TEXT,
   linkedin_url    TEXT,
   display_order   INT DEFAULT 100
@@ -352,25 +342,27 @@ dau-quant-website/
 │   │   │   └── team/page.tsx
 │   │   └── api/
 │   │       ├── health/route.ts
+│   │       ├── market-quotes/route.ts
 │   │       ├── calendar.ics/route.ts
 │   │       ├── cron/ingest-radar/route.ts
 │   │       └── admin/cloudinary-sign/route.ts
 │   ├── components/
-│   │   ├── ui/
-│   │   ├── layout/
-│   │   ├── public/
+│   │   ├── ui/                    # shadcn/ui primitives
+│   │   ├── layout/                # TelemetryBar, Navbar, Footer, CommandSearch
+│   │   ├── workbench/             # GBMSimulator, L2OrderBook, DailyPuzzle
+│   │   ├── public/                # CheckerboardGrid, MarqueeRibbon, PhotoLightbox
 │   │   └── admin/                 # CloudinaryUploader, MarkdownKaTeXEditor, DataTable
 │   └── lib/
 │       ├── supabase/              # server.ts, client.ts, middleware.ts, admin-guard.ts
 │       ├── cloudinary.ts
-│       ├── markdown.ts            # Remark + Rehype KaTeX pipeline
+│       ├── markdown.ts            # Remark + Rehype KaTeX + Shiki pipeline
 │       └── ics.ts
 └── ...
 ```
 
 ---
 
-## 8. Infrastructure Cost & Club Operational Setup
+## 8. Infrastructure Cost & Non-Website Club Setup
 
-- **Monthly / Annual Cost:** **₹0 / month** across Vercel Hobby, Supabase Free (with 3-day keep-alive), Cloudinary Free, and GitHub Actions (public repo or within 2,000 free private mins/month). Domain starts free on `*.vercel.app` and later transitions to `quant.daiict.ac.in` (₹0).
-- **Non-Website Infrastructure (Week 0):** Official club email (`quantclub@...`), `DAU-Quant-Club` GitHub org (for `quant-sessions` & `quant-projects`), Google Shared Drive, WhatsApp Announcements Community + Discord Server, and Bitwarden/shared password vault hygiene.
+- **Recurring Infrastructure Cost:** **₹0 / month** across Vercel Hobby, Supabase Free (with 3-day keep-alive), Cloudinary Free, and GitHub Actions. Domain starts free on `*.vercel.app` and later transitions to `quant.daiict.ac.in` (₹0).
+- **Week 0 Club Foundation:** Official club email (`quantclub@...`), `DAU-Quant-Club` GitHub org (for `quant-sessions` & `quant-projects`), Google Shared Drive, WhatsApp Announcements Community + Discord Server, and Bitwarden/shared password vault hygiene.
