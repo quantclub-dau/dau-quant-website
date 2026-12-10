@@ -1,6 +1,7 @@
 # DAU Quant Club — Technical Infrastructure, Product & Engineering Master Plan (Finalized)
 
 **Organization:** DAU Quant Club, Dhirubhai Ambani University (formerly DA-IICT), Gandhinagar, India  
+**Identity:** Full Quantitative Sciences Club — **High-Rigor Mathematics, Probability, Computation & Quantitative Finance**  
 **Stage:** Post-Semester 1 (Founding Cohort)  
 **Build Team:** 2–3 Students (1 Team Lead + 1–2 Developers/Content Leads)  
 **Budget Target:** ₹0/month recurring infrastructure cost  
@@ -43,14 +44,14 @@
 
 ### 2.1 Launch Modules (Complete Platform)
 1. **Homepage (`/`):**
-   - Live NSE (`NIFTY 50`, `SENSEX`, `INDIA VIX`, `USD/INR`) + Next Club Session telemetry bar.
-   - Hero split: Bold typographic punch (`Model. Price. [Outperform.]`), animated cycling subtitle, hairline-divided club metrics (`03` | `30+` | `06` | `Sem 1+`), and the **Interactive Quant Workbench** (`GBM Simulator` \| `L2 Order Book` \| `Daily Puzzle`).
-   - Kinetic `✦` discipline marquee + dark-native tinted `2×2` module grid (`01 / RADAR`, `02 / ROADMAPS`, `03 / SESSIONS`, `04 / PROBLEMS`) + latest Research/Events preview.
-2. **Contests & Opportunities Radar (`/radar`):** Filterable directory of competitions, internships, fellowships & hiring challenges with eligibility, team size, deadline urgency badges (`3d left`), auto-archiving of expired items, and `.ics` calendar export (`/api/calendar.ics`).
-3. **Learning Roadmaps (`/roadmaps`) + Resource Library (`/resources`):** Beginner-to-advanced tracks for **Quant Trader**, **Quant Researcher**, and **Quant Developer**, backed by a shared filterable library of books, courses, lecture notes, papers, videos, and GitHub repos.
+   - Top telemetry bar (`NIFTY 50`, `SENSEX`, `INDIA VIX`, `USD/INR` — toggleable in `/admin/settings` — + Next Club Session indicator).
+   - Hero split: Bold typographic punch (`Model. Prove. [Outperform.]` or editable via `/admin/settings`), animated cycling subtitle across math, computation & markets (`Probability & Stochastic Modeling`, `Game Theory & Optimization`, `Algorithmic Trading & Systems`), hairline-divided club metrics (`04` | `30+` | `06` | `Sem 1+`), and the **Interactive Quant Workbench** (`GBM Simulator` \| `L2 Order Book` \| `Daily Puzzle`).
+   - Kinetic `✦` discipline marquee (`PROBABILITY`, `COMBINATORICS`, `STOCHASTIC CALCULUS`, `GAME THEORY`, `OPTIMIZATION`, `MARKET MICROSTRUCTURE`, `C++20 SYSTEMS`) + dark-native tinted `2×2` module grid (`01 / RADAR`, `02 / ROADMAPS`, `03 / SESSIONS`, `04 / PROBLEMS`) + latest Research/Events preview.
+2. **Contests & Opportunities Radar (`/radar`):** Filterable directory of mathematics/quant competitions, datathons, trading challenges, research fellowships & internships with eligibility, team size, deadline urgency badges (`3d left`), auto-archiving of expired items, and `.ics` calendar export (`/api/calendar.ics`).
+3. **Learning Roadmaps (`/roadmaps`) + Resource Library (`/resources`):** Structured beginner-to-advanced tracks starting from a **Math & Probability Core** into **Quant Researcher**, **Quant Trader**, and **Quant Developer**, backed by a shared filterable library of math textbooks, probability notes, courses, papers, videos, and GitHub repos.
 4. **Session Archive & Events (`/sessions` & `/sessions/[slug]`):** Upcoming events (RSVP + `.ics`) and semester-grouped session archive with **Cloudinary Slides PDF viewer/download**, **Colab/GitHub notebooks**, **Recordings**, and **Event Photo Galleries (Cloudinary + lightbox)**.
-5. **Quant Problem Bank (`/problems` & `/problems/[slug]`):** Topic/difficulty-filtered probability, expected value, mental math, market-making, and brainteaser questions rendered with **KaTeX** and collapsible **Hint / Solution** accordions (no online code judge).
-6. **Blogs & Research (`/research` & `/research/[slug]`):** Student articles, paper breakdowns, and project writeups with KaTeX math, Shiki syntax highlighting, and Cloudinary cover images *(quality gate: publish once ≥ 3 reviewed articles are ready)*.
+5. **Quant Problem Bank (`/problems` & `/problems/[slug]`):** Topic/difficulty-filtered **Probability, Combinatorics, Stochastic Processes, Game Theory, Linear Algebra, Expected Value, Mental Math & Market-Making** questions rendered with **KaTeX** and collapsible **Hint / Solution** accordions (no online code judge).
+6. **Blogs & Research (`/research` & `/research/[slug]`):** Student articles on mathematical proofs, stochastic modeling, paper breakdowns, quantitative finance concepts & project writeups with KaTeX math, Shiki syntax highlighting, and Cloudinary cover images *(quality gate: publish once ≥ 3 reviewed articles are ready)*.
 7. **About & Team (`/about`):** Vision, founding batch, current core team (Cloudinary portraits, GitHub/LinkedIn), faculty mentors, alumni, and "How to Join" links.
 8. **Admin Dashboard (`/admin`):** Protected by Supabase Auth (Google OAuth / Magic Link) + `admin_users` allowlist. Full CRUD + Cloudinary signed uploader (photos & PDFs) + **Pending Review Queue** for automated Radar discoveries.
 
@@ -237,7 +238,7 @@ CREATE TABLE resources (
 -- 4. Learning Roadmaps
 CREATE TABLE roadmap_steps (
   id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  track           TEXT NOT NULL CHECK (track IN ('trader', 'researcher', 'developer')),
+  track           TEXT NOT NULL CHECK (track IN ('foundations', 'researcher', 'trader', 'developer')),
   phase_number    INT NOT NULL,
   step_order      INT NOT NULL,
   title           TEXT NOT NULL,

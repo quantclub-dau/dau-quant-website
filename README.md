@@ -1,6 +1,6 @@
 # DAU Quant Club — Website & Learning Hub
 
-Official platform repository for **DAU Quant Club**, Dhirubhai Ambani University (formerly DA-IICT), Gandhinagar, India.
+Official platform repository for **DAU Quant Club** — **High-Rigor Mathematics, Probability, Computation & Quantitative Finance** at Dhirubhai Ambani University (formerly DA-IICT), Gandhinagar, India.
 
 > **Status:** Planning & Architecture Locked (Ready for Phase 1)  
 > See [PLAN.md](./PLAN.md) for the finalized product, UI/UX, Supabase schema, Cloudinary integration, automation pipeline, and development roadmap.
