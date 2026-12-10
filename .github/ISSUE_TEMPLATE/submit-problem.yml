@@ -1,0 +1,56 @@
+name: Submit Quant Problem
+description: Propose a probability, brainteaser, mental math, or interview problem for the Problem Bank
+title: "[Problem]: "
+labels: ["problem-bank", "triage"]
+body:
+  - type: input
+    id: title
+    attributes:
+      label: Problem Title
+      placeholder: "e.g. Expected Flips for Consecutive Heads"
+    validations:
+      required: true
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Topic
+      options:
+        - probability
+        - expected_value
+        - brainteaser
+        - mental_math
+        - market_making
+        - linear_algebra
+    validations:
+      required: true
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Difficulty
+      options:
+        - easy
+        - medium
+        - hard
+    validations:
+      required: true
+  - type: textarea
+    id: statement
+    attributes:
+      label: Problem Statement (Markdown / LaTeX)
+    validations:
+      required: true
+  - type: textarea
+    id: hint
+    attributes:
+      label: Hint (Optional)
+  - type: textarea
+    id: solution
+    attributes:
+      label: Full Solution (Markdown / LaTeX)
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source / Attribution
+      placeholder: "e.g. Heard on The Street / Club Original"

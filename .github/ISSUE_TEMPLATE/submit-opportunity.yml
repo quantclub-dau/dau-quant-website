@@ -1,0 +1,56 @@
+name: Submit Contest or Opportunity
+description: Suggest a quant competition, internship, fellowship, or workshop for the DAU Quant Radar
+title: "[Radar]: "
+labels: ["radar", "triage"]
+body:
+  - type: input
+    id: title
+    attributes:
+      label: Title
+      placeholder: "e.g. IMC Prosperity 4 / WorldQuant IQC"
+    validations:
+      required: true
+  - type: input
+    id: organizer
+    attributes:
+      label: Organizer
+      placeholder: "e.g. IMC Trading / WorldQuant / IIT Bombay"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - competition
+        - internship
+        - fellowship
+        - workshop
+    validations:
+      required: true
+  - type: input
+    id: deadline
+    attributes:
+      label: Registration Deadline (YYYY-MM-DD + Timezone)
+      placeholder: "e.g. 2027-03-15 23:59 IST"
+    validations:
+      required: true
+  - type: input
+    id: eligibility
+    attributes:
+      label: Eligibility & Team Size
+      placeholder: "e.g. Undergrad India & Global | Team of 1-4"
+    validations:
+      required: true
+  - type: input
+    id: official_url
+    attributes:
+      label: Official Link
+      placeholder: "https://..."
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional Notes
+      placeholder: "Prizes, track details, prerequisites..."
