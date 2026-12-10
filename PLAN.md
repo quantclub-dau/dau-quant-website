@@ -13,7 +13,7 @@
 
 | Decision Area | Locked Choice | Notes |
 | :--- | :--- | :--- |
-| **Visual Design** | **V4 + V6 Dark-Native Hybrid** | Stepped obsidian surfaces (`#07080B` → `#0D1016` → `#171C26`), `52px` subtle blueprint grid, highlighted `[Outperform.]` hero framing, kinetic `✦` marquee ribbon, tinted `2×2` architectural module grid, live NSE/VIX telemetry bar, and **Interactive Quant Workbench** (`GBM Simulator` \| `L2 Order Book` \| `Daily Puzzle`). Optional Light toggle supported cleanly. |
+| **Visual Design** | **V4 + V6 Dark-Native Hybrid (Math-First Full Quant)** | Stepped obsidian surfaces (`#07080B` → `#0D1016` → `#171C26`), `52px` blueprint grid, highlighted `[Compute.]` hero framing (`Prove. Model. [Compute.]`), kinetic `✦` marquee (`Probability · Combinatorics · Stochastic Calculus · Game Theory · Optimization · Quant Finance`), tinted `2×2` module grid, club/puzzle telemetry strip (optional NSE toggle in `/admin/settings`), and **Interactive Quant Workbench** (`Stochastic Lab` \| `Order Book` \| `Daily Puzzle`). |
 | **Framework & UI** | **Next.js (App Router) + TypeScript + Tailwind CSS + Framer Motion + shadcn/ui + KaTeX** | Full-stack SSR/ISR + Server Actions in one repo; `framer-motion` for purposeful scroll/tab/typewriter transitions. |
 | **Hosting & Backend** | **Vercel Hobby** (`*.vercel.app` initially, `quant.daiict.ac.in` / custom domain later) | Avoids Render Free's 15-min idle / ~60s cold-start lag. Scheduled jobs run via **GitHub Actions**. |
 | **Database & Auth** | **Supabase (PostgreSQL + Google OAuth / Magic Link)** | Protected `/admin` gated by an `admin_users` allowlist table + RLS. Includes a 3-day GitHub Actions `/api/health` keep-alive ping to prevent Supabase's 7-day inactivity pause during semester breaks. |
@@ -44,9 +44,9 @@
 
 ### 2.1 Launch Modules (Complete Platform)
 1. **Homepage (`/`):**
-   - Top telemetry bar (`NIFTY 50`, `SENSEX`, `INDIA VIX`, `USD/INR` — toggleable in `/admin/settings` — + Next Club Session indicator).
-   - Hero split: Bold typographic punch (`Model. Prove. [Outperform.]` or editable via `/admin/settings`), animated cycling subtitle across math, computation & markets (`Probability & Stochastic Modeling`, `Game Theory & Optimization`, `Algorithmic Trading & Systems`), hairline-divided club metrics (`04` | `30+` | `06` | `Sem 1+`), and the **Interactive Quant Workbench** (`GBM Simulator` \| `L2 Order Book` \| `Daily Puzzle`).
-   - Kinetic `✦` discipline marquee (`PROBABILITY`, `COMBINATORICS`, `STOCHASTIC CALCULUS`, `GAME THEORY`, `OPTIMIZATION`, `MARKET MICROSTRUCTURE`, `C++20 SYSTEMS`) + dark-native tinted `2×2` module grid (`01 / RADAR`, `02 / ROADMAPS`, `03 / SESSIONS`, `04 / PROBLEMS`) + latest Research/Events preview.
+   - Top club telemetry bar (`Weekly Puzzle`, `Next Contest Deadline`, `Tracks`, and pulsing `Next Seminar` indicator — with optional NSE/VIX quotes toggleable in `/admin/settings`).
+   - Hero split: Bold typographic punch (`Prove. Model. [Compute.]` editable via `/admin/settings`), animated cycling subtitle (`Probability, Optimization & Quantitative Markets`), hairline-divided club metrics (`04` | `30+` | `06` | `Sem 1+`), and the **Interactive Quant Workbench** (`Stochastic Lab` \| `Order Book` \| `Daily Puzzle`).
+   - Kinetic `✦` discipline marquee (`PROBABILITY`, `COMBINATORICS`, `STOCHASTIC CALCULUS`, `GAME THEORY`, `OPTIMIZATION`, `QUANT FINANCE`) + dark-native tinted `2×2` module grid (`01 / RADAR`, `02 / ROADMAPS`, `03 / SESSIONS`, `04 / PROBLEMS`) + latest Research/Events preview.
 2. **Contests & Opportunities Radar (`/radar`):** Filterable directory of mathematics/quant competitions, datathons, trading challenges, research fellowships & internships with eligibility, team size, deadline urgency badges (`3d left`), auto-archiving of expired items, and `.ics` calendar export (`/api/calendar.ics`).
 3. **Learning Roadmaps (`/roadmaps`) + Resource Library (`/resources`):** Structured beginner-to-advanced tracks starting from a **Math & Probability Core** into **Quant Researcher**, **Quant Trader**, and **Quant Developer**, backed by a shared filterable library of math textbooks, probability notes, courses, papers, videos, and GitHub repos.
 4. **Session Archive & Events (`/sessions` & `/sessions/[slug]`):** Upcoming events (RSVP + `.ics`) and semester-grouped session archive with **Cloudinary Slides PDF viewer/download**, **Colab/GitHub notebooks**, **Recordings**, and **Event Photo Galleries (Cloudinary + lightbox)**.
@@ -99,16 +99,16 @@
 Inspired by the best interactive elements across **IIT Kharagpur (`qc-frontend`)**, **IIT Bombay (`quant.tech-iitb.org`)**, **Traders@Berkeley**, **Traders@MIT**, and **Jane Street**:
 
 - **Navigation & Global Chrome:**
-  - **Live Telemetry Bar (`TelemetryBar`):** Top strip displaying live Indian market quotes (`NIFTY 50`, `SENSEX`, `INDIA VIX`, `USD/INR`) alongside a pulsing live-session indicator (`Next Session`).
+  - **Club & Telemetry Bar (`TelemetryBar`):** Top strip showing Weekly Puzzle code, urgent contest countdown, track summary, and a pulsing live-seminar indicator (with optional NSE/VIX market quotes toggleable via `site_settings`).
   - **Blurred Sticky Navbar (`backdrop-blur-md`):** Houses `Σ DAU QUANT CLUB`, 6 concise links, `⌘K` Command Search trigger, Light/Dark toggle, and `Join Club ↗` CTA.
   - **`⌘K` Global Command Palette (`cmdk`):** Keyboard-first modal search indexing Contests, Problems, Resources, Sessions, and Research articles simultaneously.
   - **Reading Progress Bar + Scroll-to-Top:** Thin `2px` emerald progress line along the viewport top on long `/research/[slug]` and `/roadmaps` pages.
 - **Hero & Quant-Native Interactive Elements:**
   - **Staggered Hero Entrance + Typewriter Discipline Line (`framer-motion`):** Fast `150ms` staggered text reveal (zero blocking splash screen) with cycling monospace subtitle and blinking cursor.
-  - **Animated Stat Counters:** Smooth scroll-triggered count-up numbers in the hairline-divided hero metrics strip (`03` | `30+` | `06` | `Sem 1+`), queried live from Supabase.
+  - **Animated Stat Counters:** Smooth scroll-triggered count-up numbers in the hairline-divided hero metrics strip (`04` | `30+` | `06` | `Sem 1+`), queried live from Supabase.
   - **Tabbed Interactive Quant Workbench:**
-    1. *GBM Simulator (`<canvas>`):* Interactive 25-path Geometric Brownian Motion simulator with `↻ Re-run` trigger and empirical `E[S_T]` readout.
-    2. *L2 Order Book Visualizer:* Simulated depth-bar bid/ask ladder displaying spread and order-book imbalance.
+    1. *Stochastic Lab (`<canvas>`):* Interactive 25-path Wiener / Brownian Motion simulator (`W_t ~ N(0, t)`) with theoretical `±2σ` envelope, optional GBM toggle, `↻ Sample Paths` trigger, and empirical variance readout.
+    2. *Order Book Visualizer:* Simulated depth-bar bid/ask ladder displaying spread and order-book imbalance.
     3. *Daily Quant Puzzle:* Inline answer verification + conditional-expectation hint tied to `problems.is_weekly_pick`.
 - **Content & Module Components:**
   - **Kinetic Discipline Marquee (`@devnomic/marquee` / CSS):** Smooth horizontal ribbon separated by `✦` markers that pauses gracefully on hover.
