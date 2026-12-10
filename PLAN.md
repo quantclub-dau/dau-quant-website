@@ -294,6 +294,13 @@ CREATE TABLE announcements (
   is_active       BOOLEAN DEFAULT TRUE,
   created_at      TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- 9. Dynamic Site Settings (Zero Hardcoded Copy, Links, or Marquee Tags)
+CREATE TABLE site_settings (
+  key             TEXT PRIMARY KEY,             -- e.g. 'hero_headline', 'join_url', 'marquee_items', 'about_vision_md'
+  value_json      JSONB NOT NULL,
+  updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
 ```
 
 ---
@@ -339,7 +346,8 @@ dau-quant-website/
 │   │   │   ├── problems/page.tsx
 │   │   │   ├── resources/page.tsx
 │   │   │   ├── research/page.tsx
-│   │   │   └── team/page.tsx
+│   │   │   ├── team/page.tsx
+│   │   │   └── settings/page.tsx  # Hero copy, Join/Social links, About vision, Marquee tags
 │   │   └── api/
 │   │       ├── health/route.ts
 │   │       ├── market-quotes/route.ts
