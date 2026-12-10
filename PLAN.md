@@ -93,6 +93,32 @@
 /admin                    → Protected Admin Dashboard (CRUD, Cloudinary Uploads, Review Queue)
 ```
 
+### 3.3 Signature UI Elements, Components & Animations
+
+Inspired by the best interactive elements across **IIT Kharagpur (`qc-frontend`)**, **IIT Bombay (`quant.tech-iitb.org`)**, **Traders@Berkeley**, **Traders@MIT**, and **Jane Street**:
+
+- **Navigation & Global Chrome:**
+  - **Live Telemetry Bar (`TelemetryBar`):** Top strip displaying live Indian market quotes (`NIFTY 50`, `SENSEX`, `INDIA VIX`, `USD/INR`) alongside a pulsing live-session indicator (`Next Session`).
+  - **Blurred Sticky Navbar (`backdrop-blur-md`):** Houses `Σ DAU QUANT CLUB`, 6 concise links, `⌘K` Command Search trigger, Light/Dark toggle, and `Join Club ↗` CTA.
+  - **`⌘K` Global Command Palette (`cmdk`):** Keyboard-first modal search indexing Contests, Problems, Resources, Sessions, and Research articles simultaneously.
+  - **Reading Progress Bar + Scroll-to-Top:** Thin `2px` emerald progress line along the viewport top on long `/research/[slug]` and `/roadmaps` pages.
+- **Hero & Quant-Native Interactive Elements:**
+  - **Staggered Hero Entrance + Typewriter Discipline Line (`framer-motion`):** Fast `150ms` staggered text reveal (zero blocking splash screen) with cycling monospace subtitle and blinking cursor.
+  - **Animated Stat Counters:** Smooth scroll-triggered count-up numbers in the hairline-divided hero metrics strip (`03` | `30+` | `06` | `Sem 1+`), queried live from Supabase.
+  - **Tabbed Interactive Quant Workbench:**
+    1. *GBM Simulator (`<canvas>`):* Interactive 25-path Geometric Brownian Motion simulator with `↻ Re-run` trigger and empirical `E[S_T]` readout.
+    2. *L2 Order Book Visualizer:* Simulated depth-bar bid/ask ladder displaying spread and order-book imbalance.
+    3. *Daily Quant Puzzle:* Inline answer verification + conditional-expectation hint tied to `problems.is_weekly_pick`.
+- **Content & Module Components:**
+  - **Kinetic Discipline Marquee (`@devnomic/marquee` / CSS):** Smooth horizontal ribbon separated by `✦` markers that pauses gracefully on hover.
+  - **Tinted `2×2` Architectural Module Grid:** Full-bleed hairline grid with `5%–6.5%` directional gradient washes and subtle border highlight + arrow shift (`→`) on hover.
+  - **Filterable Radar Table + Countdown Urgency Badges:** Tabular desktop / stacked mobile view with `3d left` / `Open` pills, auto-archived expired rows, and a 1-click **`+ Google Calendar / .ics`** action popover.
+  - **Interactive Roadmap Stepper & Role Comparison Matrix (`/roadmaps`):** Vertical milestone rail (`Phase 1` → `Phase 3`) with expandable resource drawers + a Trader vs. Researcher vs. Developer skill matrix.
+  - **KaTeX Problem Drawer & Copy LaTeX (`/problems/[slug]`):** Smooth height-animated **Hint** & **Step-by-Step Solution** accordions (Radix + Framer Motion) and topic/difficulty badges.
+  - **Cloudinary Photo Lightbox & Embedded PDF Slide Viewer (`/sessions/[slug]`):** 3-column photo grid with keyboard-navigable fullscreen lightbox (`←` / `→` / `Esc`), inline PDF slide preview/download, and Colab/GitHub quick-launch pills.
+  - **Team Portrait Hover Cards (`/about`):** Cloudinary-optimized portraits (`f_auto,q_auto`) where hover smoothly reveals GitHub/LinkedIn links and batch tags.
+  - **Motion & Performance Guardrails:** Wrap transitions in `<MotionConfig reducedMotion="user">` so `prefers-reduced-motion` is respected and Lighthouse Performance stays ≥ 95.
+
 ---
 
 ## 4. Technical Architecture, Automation & Security
