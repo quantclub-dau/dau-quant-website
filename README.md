@@ -13,7 +13,10 @@ Official platform repository for **DAU Quant Club** — **High-Rigor Mathematics
 - **Automation & Ops:** GitHub Actions (ATS/community contest sync, 3-day Supabase keep-alive, weekly DB backup)
 
 ## Repository Contents (Current)
-- `PLAN.md` — Finalized master plan, Supabase SQL schema, folder architecture, and phased roadmap
+- `PLAN.md` — Master product plan, research benchmarks, UI/UX specs, SQL schema, and 7-phase roadmap
+- `.specify/memory/constitution.md` — Spec-Kit project constitution (non-negotiable governance & architectural rules)
+- `specs/001-dau-quant-platform/` — Full Spec-Kit specification (`spec.md`), technical plan (`plan.md`), `research.md`, `data-model.md`, API `contracts/`, `quickstart.md`, and 46-task checklist (`tasks.md`)
+- `.agents/skills/` — GitHub Spec-Kit skills integrated natively for Google Antigravity (`/speckit-constitution`, `/speckit-specify`, `/speckit-plan`, `/speckit-tasks`, `/speckit-implement`, etc.)
 - `docs/CONTRIBUTING.md` — Team workflow, branching rules, and content contribution standards
 - `docs/HANDOVER.md` — Batch handover checklist to ensure zero knowledge loss across cohorts
 - `.github/ISSUE_TEMPLATE/` — Structured intake templates for contests/opportunities and quant problems

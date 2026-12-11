@@ -1,0 +1,169 @@
+# Feature Specification: DAU Quant Club Platform & Centralized Hub
+
+**Feature Branch**: `001-dau-quant-platform`  
+**Created**: 2026-12-11  
+**Status**: Ready for Planning  
+**Input**: User description: "Centralized quantitative sciences learning, competition, problem-solving, research, and club management platform for DAU Quant Club (Dhirubhai Ambani University, Gandhinagar) covering Math, Computation, and Quantitative Finance, with full zero-hardcoding admin control."
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Explore Math-First Club Hub & Interactive Workbench (Priority: P1)
+
+A DAU student visits the homepage for the first time or returns weekly to check the club's upcoming seminar, active competition deadlines, and weekly math puzzle, and interacts directly with the hero workbench (sampling stochastic paths, inspecting order-book depth, or verifying an answer to the daily puzzle).
+
+**Why this priority**: The homepage is the primary landing experience and establishes the club's math-first quant identity while giving students immediate interactive utility instead of a static brochure.
+
+**Independent Test**: Load the homepage without authentication, verify that the announcement/telemetry strip, hero copy, live computed club counters, `2x2` module grid, and all three interactive workbench tabs function accurately and reflect changes saved by an administrator.
+
+**Acceptance Scenarios**:
+
+1. **Given** published club content and site settings exist, **When** a visitor loads the homepage on desktop or mobile, **Then** they see the active announcement/telemetry bar, club metrics reflecting current counts, and zero hardcoded placeholder text.
+2. **Given** a visitor is viewing the homepage workbench, **When** they click "Sample Paths", switch to the Order Book view, or submit an answer in the Daily Puzzle tab, **Then** the simulation regenerates empirical paths, displays depth levels, or validates the submitted answer against the weekly pick without page reload.
+
+---
+
+### User Story 2 - Discover & Export Quant Contests and Opportunities (Priority: P1)
+
+A student browses the Contests & Opportunities Radar to filter upcoming mathematics competitions, datathons, trading challenges, fellowships, and internships by category, eligibility, and urgency, and exports deadlines to their personal calendar.
+
+**Why this priority**: Time-sensitive deadlines are the single strongest driver of weekly repeat student visits.
+
+**Independent Test**: Filter listings on `/radar` by category and eligibility, confirm expired items move automatically to the archive view, and download a valid `.ics` calendar file for an item or subscribe to the full club feed.
+
+**Acceptance Scenarios**:
+
+1. **Given** active and expired listings exist, **When** a student opens `/radar`, **Then** active items are ordered by nearest deadline with urgency indicators (`<= 3 days` highlighted) and expired items appear only under the Archived filter.
+2. **Given** an active contest or opportunity has a scheduled deadline, **When** a student clicks the calendar export action, **Then** a valid calendar file or calendar deep link is generated with accurate IST/UTC timestamps and official registration URL.
+
+---
+
+### User Story 3 - Administer All Content, Media & Site Copy Without Code (Priority: P1)
+
+An authorized club lead signs into `/admin`, uploads event photos or slide PDFs, updates homepage copy or marquee topics, creates/edits problems, sessions, roadmaps, or articles, and approves or rejects automatically ingested opportunity drafts.
+
+**Why this priority**: Without code-free administration, the platform stalls whenever technical leads are busy with exams or graduate.
+
+**Independent Test**: Sign in with an authorized club account, modify a site setting, upload a photo and PDF, create a new radar item, and approve a pending draft—verifying all updates appear on public routes while unauthorized users are blocked from `/admin`.
+
+**Acceptance Scenarios**:
+
+1. **Given** an unauthenticated user or a user not on the authorized admin allowlist attempts to open `/admin`, **When** the route is requested, **Then** access is denied and no draft or unpublished content is exposed.
+2. **Given** an authorized admin creates or updates a session with uploaded photos and slide PDF, or updates homepage site settings, **When** they save, **Then** the uploaded media, PDF link, and updated copy become visible on the public site without modifying code or redeploying.
+3. **Given** automated discovery has queued a new opportunity with `pending_review` status, **When** an admin clicks Approve or Reject, **Then** approved items appear on `/radar` immediately and rejected items do not re-appear on subsequent sync runs.
+
+---
+
+### User Story 4 - Follow Role-Based Learning Roadmaps & Resource Library (Priority: P2)
+
+A student interested in becoming a Quant Researcher, Quant Trader, or Quant Developer—or starting from Pure Math & Probability Core—follows a structured Beginner-to-Advanced roadmap and filters the underlying curated resource library by topic, format, and difficulty.
+
+**Why this priority**: Freshmen and sophomores need a clear progression path connecting math foundations to applied quant roles rather than an unorganized list of links.
+
+**Independent Test**: Switch across all 4 roadmap tracks on `/roadmaps`, expand steps to view linked resources, and filter `/resources` by type, topic, and difficulty.
+
+**Acceptance Scenarios**:
+
+1. **Given** roadmap steps and linked resources are published across the 4 tracks (`foundations`, `researcher`, `trader`, `developer`), **When** a student selects a track, **Then** phases display in ordered progression with direct links to each step's curated resources.
+2. **Given** a student visits `/resources`, **When** they filter by topic (e.g., Probability) and format (e.g., Book or Repo), **Then** matching free/paid resources render with direct access or downloadable PDFs.
+
+---
+
+### User Story 5 - Practice Quant & Math Interview Problems (Priority: P2)
+
+A student filters the Quant Problem Bank by topic (Probability, Combinatorics, Stochastic Processes, Game Theory, Linear Algebra, Mental Math, Market Making) and difficulty, reads clean mathematical notation, and toggles collapsible hints and step-by-step solutions.
+
+**Why this priority**: Bite-sized math and probability puzzles sustain daily/weekly engagement without requiring the operational risk of an online code judge.
+
+**Independent Test**: Filter `/problems` by topic and difficulty, open `/problems/[slug]`, verify mathematical expressions render cleanly, and verify Hint and Solution remain hidden until explicitly toggled.
+
+**Acceptance Scenarios**:
+
+1. **Given** published problems exist across topics and difficulties, **When** a student opens `/problems/[slug]`, **Then** the problem statement renders mathematical formulas legibly and both Hint and Solution sections start collapsed.
+2. **Given** one problem is marked as the weekly pick, **When** a visitor opens the homepage Daily Puzzle widget, **Then** that problem is featured automatically.
+
+---
+
+### User Story 6 - Browse Session Archives, Event Galleries & Research Articles (Priority: P2)
+
+Students access slides, Colab/GitHub notebooks, recordings, and event photo galleries from past and upcoming club workshops (`/sessions`), as well as student-authored technical articles and proof writeups (`/research`).
+
+**Why this priority**: Preserves institutional knowledge across batches and showcases tangible club output.
+
+**Independent Test**: View upcoming and semester-grouped past sessions on `/sessions`, open a session detail page to view its PDF slides and photo lightbox, and open a published article on `/research/[slug]`.
+
+**Acceptance Scenarios**:
+
+1. **Given** past sessions include attached slide PDFs, notebook links, and event photos, **When** a student opens `/sessions/[slug]`, **Then** they can preview/download slides, open external notebooks, and navigate through photos in a keyboard-accessible lightbox.
+2. **Given** an admin saves a research article as a draft (`published = false`), **When** a public visitor opens `/research`, **Then** the draft is excluded until explicitly published.
+
+---
+
+### User Story 7 - Automated Opportunity Discovery & Global Navigation (Priority: P3)
+
+A scheduled background workflow periodically gathers public competition and internship feeds, deduplicates against existing records, and queues new entries for admin review, while visitors can quickly find any problem, contest, session, resource, or article using global `Cmd+K` search and read about the founding team, mentors, and alumni (`/about`).
+
+**Why this priority**: Reduces manual curation effort for leads and improves discoverability once content grows across semesters.
+
+**Independent Test**: Trigger the ingestion workflow against sample feeds twice to verify deduplication (`source_hash`), verify new items arrive as `pending_review`, and use `Cmd+K` search to jump directly to matching items across all content types.
+
+**Acceptance Scenarios**:
+
+1. **Given** an automated sync encounters an opportunity URL already present in the system (including previously rejected ones), **When** the sync runs, **Then** no duplicate entry or re-opened rejected entry is created.
+2. **Given** a visitor presses `Cmd+K` (or `Ctrl+K`) on any public page, **When** they type a query, **Then** matching results across Radar, Problems, Resources, Sessions, and Research appear grouped with direct navigation.
+
+---
+
+### Edge Cases
+
+- **Rolling Deadlines:** Internships or fellowships without a fixed closing date (`deadline_at` empty) remain under Active with a "Rolling" label rather than auto-archiving.
+- **External Telemetry Unavailability:** If live market quote fetching fails or times out, the top telemetry bar falls back gracefully to club puzzle/seminar status without delaying or crashing page load.
+- **Orphaned Media Cleanup:** When an admin deletes an event photo or replaces a cover image/PDF, the system records the media identifier so stored assets can be removed cleanly without breaking public pages.
+- **Empty Draft States:** Public modules such as `/research` or upcoming events handle zero active items gracefully with clean empty-state messaging instead of broken layouts.
+- **Reduced Motion Preference:** Visitors with OS-level reduced-motion settings experience static transitions and paused marquee motion automatically.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: System MUST serve all public pages (`/`, `/radar`, `/roadmaps`, `/resources`, `/sessions`, `/problems`, `/research`, `/about`) dynamically from persisted records and `site_settings` with zero hardcoded club copy, team data, or links.
+- **FR-002**: System MUST support full CRUD management in `/admin` for Contests/Opportunities, Problems, Resources, Roadmap Steps, Sessions/Events + Event Photos, Research Articles, Team Members, Announcements, and Site Settings.
+- **FR-003**: System MUST restrict `/admin` access and all write operations strictly to authenticated users verified against the `admin_users` allowlist.
+- **FR-004**: System MUST allow admins to upload event photos, portraits, cover images, and PDF documents directly from `/admin` using signed upload authorization, storing asset URLs and identifiers in the database.
+- **FR-005**: System MUST render mathematical expressions cleanly in problems, roadmaps, sessions, and research articles, keeping problem hints and solutions collapsed by default.
+- **FR-006**: System MUST provide an interactive homepage Quant Workbench featuring Stochastic Path Simulation, Order Book Depth visualization, and Daily Puzzle checking.
+- **FR-007**: System MUST filter `/radar` entries by category, eligibility, and active/archived status, automatically treating past-deadline items as archived while keeping rolling items active.
+- **FR-008**: System MUST expose a subscribable iCalendar (`.ics`) feed and per-item calendar export for active contests and upcoming club events.
+- **FR-009**: Scheduled Radar ingestion MUST compute a deterministic `source_hash` from canonical URLs to prevent duplicate or re-queued rejected items, and MUST insert new discoveries strictly as `pending_review`.
+- **FR-010**: System MUST provide global `Cmd+K` / `Ctrl+K` search across published Contests, Problems, Resources, Sessions, and Research articles.
+- **FR-011**: System MUST support both Dark-first default presentation and a user-selectable Light mode toggle while respecting reduced-motion preferences.
+- **FR-012**: System MUST enforce keep-alive health checks and scheduled automated backups to maintain uninterrupted availability on zero-cost infrastructure.
+
+### Key Entities
+
+- **AdminUser**: Authorized club maintainer identified by email and role (`super_admin` | `editor`).
+- **SiteSetting**: Key-value configuration entry storing editable homepage copy, cycling taglines, marquee keywords, About vision, social/join links, and telemetry toggles.
+- **Announcement**: Active or inactive top-bar club notice with optional action link.
+- **RadarItem**: Competition, internship, fellowship, or challenge with organizer, eligibility, team size, deadline, official URL, deduplication `source_hash`, and review status (`pending_review` | `active` | `archived` | `rejected`).
+- **Problem**: Numbered quantitative/math question with topic, difficulty, role tags, statement, optional hint, full solution, weekly-pick flag, and publish state.
+- **Resource**: Curated book, course, paper, video, repository, or notes entry with topic, difficulty, URL, optional PDF URL, and free/paid flag.
+- **RoadmapStep**: Ordered milestone within one of four tracks (`foundations` | `researcher` | `trader` | `developer`), linked many-to-many with Resources.
+- **Session & SessionPhoto**: Club workshop, talk, competition, or reading group grouped by semester with slides PDF, notebook/recording/RSVP links, and ordered photo gallery items.
+- **BlogPost**: Student-authored research or concept article with category, authors, tags, cover image, and draft/published workflow.
+- **TeamMember**: Founding member, current core team member, faculty mentor, or alumni entry with cohort, portrait, and profile links.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: Authorized club admins can publish a new contest, problem, or session (including uploading a PDF and 3 event photos) in under 3 minutes without editing code or waiting for a manual deployment.
+- **SC-002**: 100% of public club copy, navigation links, announcements, and content items are editable through `/admin`.
+- **SC-003**: Public routes achieve Performance and Accessibility scores of at least 95/100 on desktop and mobile audits.
+- **SC-004**: Unauthorized requests to `/admin` or write endpoints are rejected 100% of the time; unpublished drafts and `pending_review` radar items never appear on public routes.
+- **SC-005**: Repeated scheduled Radar ingestion runs produce zero duplicate entries and zero re-surfaced rejected entries.
+- **SC-006**: The full platform operates at ₹0/month recurring infrastructure cost across hosting, database, media storage, and scheduled automation.
+
+## Assumptions
+
+- Initial club team consists of 2–3 student maintainers working under a single official club email account.
+- Public students browse content without logging in; authentication is required only for `/admin` maintainers (student accounts for progress tracking are deferred to a future phase).
+- Automated Radar ingestion targets only public ATS endpoints, open-source community feeds, and RSS feeds that permit automated reading; Indian platforms without public APIs (such as Unstop) are curated manually via `/admin` or GitHub Issue intake forms.
