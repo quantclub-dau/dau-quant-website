@@ -10,7 +10,7 @@ export default async function Page() {
       <span className="label kicker">Club administration</span>
       <h1>Coordinator sign-in</h1>
       {configured ? (
-        <Login />
+        <Login emailEnabled={process.env.ENABLE_EMAIL_LOGIN === "true"} />
       ) : (
         <p>
           Sign-in is unavailable here. The club database hasn’t been connected.

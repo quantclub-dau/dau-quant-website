@@ -2,7 +2,7 @@
 import { createBrowserClient } from "@supabase/ssr";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-export default function Login() {
+export default function Login({ emailEnabled }: { emailEnabled: boolean }) {
   const [busy, set] = useState(false),
     [message, show] = useState("");
   const params = useSearchParams();
@@ -22,7 +22,7 @@ export default function Login() {
           })
         : await db.auth.signInWithOAuth({
             provider: "google",
-            options: { redirectTo },
+            options: { redirectTo, queryParams: { prompt: "select_account" } },
           });
       if (error) throw error;
       if (email)
@@ -34,34 +34,39 @@ export default function Login() {
     }
   }
   return (
-    <form
-      className="grid gap-5 max-w-md"
-      onSubmit={(e) => {
-        e.preventDefault();
-        login(String(new FormData(e.currentTarget).get("email")));
-      }}
-    >
-      <label>
-        Coordinator email
-        <input type="email" name="email" autoComplete="email" required />
-      </label>
-      <button className="btn primary" disabled={busy}>
-        Email a sign-in link
-      </button>
+    <div className="grid gap-5 max-w-md">
+      <p>Choose the Google account approved for your club role.</p>
       <button
         type="button"
         onClick={() => login()}
-        className="btn"
+        className="btn primary"
         disabled={busy}
       >
         Continue with Google
       </button>
+      {emailEnabled && (
+        <form
+          className="grid gap-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            login(String(new FormData(e.currentTarget).get("email")));
+          }}
+        >
+          <label>
+            Coordinator email
+            <input type="email" name="email" autoComplete="email" required />
+          </label>
+          <button className="btn" disabled={busy}>
+            Email a sign-in link
+          </button>
+        </form>
+      )}
       <p role="status">
         {message ||
           (params.has("denied")
-            ? "Sign-in failed or your account isn’t on the coordinator list."
-            : "Access is limited to approved coordinators.")}
+            ? "Sign-in failed. Try again with your approved account or ask a super admin to check your access."
+            : "")}
       </p>
-    </form>
+    </div>
   );
 }
