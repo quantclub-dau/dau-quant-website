@@ -21,7 +21,7 @@ jobs:
           printf '%s' "$BACKUP_PUBLIC_KEY" > "$RUNNER_TEMP/recipient.asc"
           docker run --rm -e PGDATABASE -e PGSSLMODE=require postgres:18 pg_dump --schema=public --no-owner --format=custom |
             gpg --batch --encrypt --recipient-file "$RUNNER_TEMP/recipient.asc" --output club.dump.gpg
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: encrypted-club-${{ github.run_id }}
           path: club.dump.gpg
