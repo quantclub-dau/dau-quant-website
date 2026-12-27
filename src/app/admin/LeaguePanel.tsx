@@ -264,7 +264,7 @@ export default function LeaguePanel({
           ? "CF keys configured."
           : "Add CF_API_KEY and CF_API_SECRET to enable imports and syncing."}{" "}
         {cron
-          ? "Scheduler credentials configured. Check GitHub Actions for run status."
+          ? "Scheduler credentials configured. Check the last sync time on each round."
           : "Automatic refresh needs the service key and cron secret."}
       </p>
       <datalist id="league-seasons">

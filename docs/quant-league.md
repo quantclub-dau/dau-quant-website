@@ -2,12 +2,14 @@
 
 Students use `/league`. Editors, conveners and super admins use `/admin/league`. The general practice tracker stays on the student's device and never contributes to competition scores. No player account on the website is required.
 
-## Connect a staging league
+## Connect a league
+
+Quant Club DAU uses Supabase Cron and Vault for the live league. Follow the [operations guide](operations.md) for the active schedule. Leave the alternative GitHub schedule off.
 
 1. Set up the club's Supabase Auth and first coordinator using the [launch guide](launch.md). Apply the SQL migrations in order through [0004_league_discovery.sql](../supabase/migrations/0004_league_discovery.sql). Existing installations only need the missing migrations. No changes to the starter catalog or hosted records are needed.
 2. Use a club-controlled Codeforces account that can see the group contest standings. Generate credentials in [Codeforces API settings](https://codeforces.com/settings/api). Store `CF_API_KEY` and `CF_API_SECRET` as server environment variables. Never paste them into Git, chat, form fields or browser code. No Programming Club credentials are needed. The server uses [signed API requests](https://codeforces.com/apiHelp) to [contest.standings](https://codeforces.com/apiHelp/methods#contest.standings).
-3. For scheduled updates also configure `SUPABASE_SERVICE_ROLE_KEY` and a random high-entropy `CRON_SECRET` on the server. Add the same cron secret to the GitHub Actions secrets, and the exact HTTPS origin without a trailing slash to the Actions variable `SITE_URL`. The service role and CF credentials belong on the server only. Redeploy after environment changes.
-4. Enable Actions and set the repository variable `ENABLE_LEAGUE_SYNC` to `true` after checking the available runner quota. The [workflow](../.github/workflows/sync-league.yml) runs at minutes 07, 22, 37 and 52 UTC. This is a target interval, and a delayed run can catch up. For a private repository with limited included minutes, use a club-controlled scheduler to POST to `/api/cron/sync-league` with the same bearer secret instead, or use manual sync. Disable the Actions variable when another scheduler is active. Inspect the workflow response counts and retry errors in the editor.
+3. For scheduled updates also configure `SUPABASE_SERVICE_ROLE_KEY` and a random high-entropy `CRON_SECRET` on the server. Keep the matching cron secret in Supabase Vault under `quant_league_schedule`. The service role and CF credentials belong on the server only. Redeploy after environment changes.
+4. Only if replacing Supabase Cron, disable its job first. The [alternative Actions workflow](../.github/workflows/sync-league.yml) needs the matching CRON_SECRET secret, SITE_URL variable and ENABLE_LEAGUE_SYNC=true. Check the available runner quota before switching.
 5. Test with a real, consenting participant before publishing. Verify access as a signed-out visitor, a contributor and a publisher. Keep the first import in draft until the expected times, standings, permitted public names and problem count are confirmed. Never expose private group information without club approval.
 
 ## Run a weekly round

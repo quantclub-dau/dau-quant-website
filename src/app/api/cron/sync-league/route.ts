@@ -20,7 +20,7 @@ export async function POST(req: Request) {
     )
   )
     return new Response(null, { status: 401 });
-  if (!url || !key || !hasKeys()) return new Response(null, { status: 503 });
+  if (!url || !key) return new Response(null, { status: 503 });
   const db = createClient(url, key, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
@@ -29,6 +29,8 @@ export async function POST(req: Request) {
     failed = 0;
   try {
     const pending = (await rounds(db)).filter((r) => due(r, now));
+    if (pending.length && !hasKeys())
+      return new Response(null, { status: 503 });
     for (const r of pending) {
       if (Date.now() - now > 39000) break;
       if (updated + failed) await new Promise((res) => setTimeout(res, 3100));
