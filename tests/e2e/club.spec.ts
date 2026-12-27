@@ -1,5 +1,27 @@
 import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import catalog from "../../src/data/catalog.json";
+
+test("The site and admin use the original Quant Club DAU logo", async ({
+  page,
+  request,
+}) => {
+  const logo = "/quant-club.jpg";
+  const file = readFileSync("public/quant-club.jpg");
+  expect(await (await request.get(logo)).body()).toEqual(file);
+  expect(await (await request.get("/icon.svg")).body()).toEqual(file);
+  for (const path of ["/", "/admin/login"]) {
+    await page.goto(path);
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", logo);
+    const brands = page.locator("a.brand");
+    await expect(brands).toHaveCount(path === "/" ? 2 : 1);
+    for (const brand of await brands.all()) {
+      await expect(brand).toHaveAccessibleName("Quant Club DAU");
+      await expect(brand.locator("img")).toHaveAttribute("src", logo);
+    }
+  }
+});
+
 test("Official contacts, team order and portrait navigation", async ({
   page,
 }) => {

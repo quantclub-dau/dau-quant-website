@@ -244,8 +244,9 @@ header {
   gap: 11px;
   white-space: nowrap;
 }
-.brand svg {
-  color: var(--mint);
+.brand img {
+  flex: none;
+  border-radius: 6px;
 }
 nav {
   gap: clamp(17px, 2vw, 34px);
@@ -685,9 +686,9 @@ footer {
     gap: 7px;
     font-size: 17px;
   }
-  .brand svg {
-    width: 32px;
-    height: 32px;
+  .brand img {
+    width: 42px;
+    height: 42px;
   }
   .intro h1 {
     font-size: 13.55vw;
