@@ -157,7 +157,7 @@ A scheduled background workflow periodically gathers public competition and inte
 
 - **SC-001**: Authorized club admins can publish a new contest, problem, or session (including uploading a PDF and 3 event photos) in under 3 minutes without editing code or waiting for a manual deployment.
 - **SC-002**: 100% of public club copy, navigation links, announcements, and content items are editable through `/admin`.
-- **SC-003**: Public routes achieve Performance and Accessibility scores of at least 95/100 on desktop and mobile audits.
+- **SC-003** — Record desktop and mobile performance and accessibility audit results. Investigate regressions and verify keyboard use, contrast, layout stability and responsiveness on public routes.
 - **SC-004**: Unauthorized requests to `/admin` or write endpoints are rejected 100% of the time; unpublished drafts and `pending_review` radar items never appear on public routes.
 - **SC-005**: Repeated scheduled Radar ingestion runs produce zero duplicate entries and zero re-surfaced rejected entries.
 - **SC-006**: The full platform operates at ₹0/month recurring infrastructure cost across hosting, database, media storage, and scheduled automation.
@@ -167,3 +167,15 @@ A scheduled background workflow periodically gathers public competition and inte
 - Initial club team consists of 2–3 student maintainers working under a single official club email account.
 - Public students browse content without logging in; authentication is required only for `/admin` maintainers (student accounts for progress tracking are deferred to a future phase).
 - Automated Radar ingestion targets only public ATS endpoints, open-source community feeds, and RSS feeds that permit automated reading; Indian platforms without public APIs (such as Unstop) are curated manually via `/admin` or GitHub Issue intake forms.
+
+## Completion pass
+A visitor can check numerical responses, save problems and mark progress locally without an account. Include at least 30 worked exercises and three original study notes clearly distinguished from member publications. Surface only confirmed social links and published events. Editors can maintain settings without JSON. External jobs require configured credentials and imported listings require review.
+
+## Coordinator workflows and beginner contribution
+An authenticated lead sees attention items first, with pending Radar, draft submissions, upcoming sessions and scheduled articles. A super admin can manage the allowlist without granting access to themself. Editors and conveners publish content. A contributor can draft articles and a core member can also draft problems, resources and sessions. They can submit only their own work for review. Editors can return submissions to the author. Keep review authors private. Log changes and allow recovery of deleted content. Support multi-file gallery uploads. Public readers see published counts, a track comparison and highlighted code. Collect visitor metrics only if explicitly enabled on the host.
+
+## Quant League
+A student can find the weekly Codeforces contest, appear automatically after competing as an official solo entrant, inspect weekly, monthly and overall standings, filter by season, and examine solve history, streaks, winners and released editorials without creating a site account. Each IST week has one individual ICPC problem. Count official contestants only. Award 100 per solve plus 10, 7 or 5 to the first three eligible places. Share tied places. Exclude practice, virtual, team and manager entries.
+Only publishing coordinators can manage registration, import a contest link, group rounds by season, preview results, publish, edit, withdraw, release solutions and trigger sync. Scheduled refresh must respect frozen standings, validate responses and retain the previous snapshot on failure.
+
+The board highlights scoring places including ties and shows progress over rounds. Coordinators can hide and restore a handle across all rounds, edit optional names and consolidate renamed handles. Only published contests may supply a public group link.

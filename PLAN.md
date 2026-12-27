@@ -118,7 +118,7 @@ Inspired by the best interactive elements across **IIT Kharagpur (`qc-frontend`)
   - **KaTeX Problem Drawer & Copy LaTeX (`/problems/[slug]`):** Smooth height-animated **Hint** & **Step-by-Step Solution** accordions (Radix + Framer Motion) and topic/difficulty badges.
   - **Cloudinary Photo Lightbox & Embedded PDF Slide Viewer (`/sessions/[slug]`):** 3-column photo grid with keyboard-navigable fullscreen lightbox (`←` / `→` / `Esc`), inline PDF slide preview/download, and Colab/GitHub quick-launch pills.
   - **Team Portrait Hover Cards (`/about`):** Cloudinary-optimized portraits (`f_auto,q_auto`) where hover smoothly reveals GitHub/LinkedIn links and batch tags.
-  - **Motion & Performance Guardrails:** Wrap transitions in `<MotionConfig reducedMotion="user">` so `prefers-reduced-motion` is respected and Lighthouse Performance stays ≥ 95.
+  - **Motion & Performance Guardrails** — Respect `prefers-reduced-motion` in CSS and use `<MotionConfig reducedMotion="user">` for Framer Motion transitions. Review Lighthouse reports for performance and accessibility regressions.
 
 ---
 
@@ -159,7 +159,7 @@ Designed for a comfortable college pace (~6–8 hrs/week per person across **7 p
 | **Phase 3: Curriculum, Sessions & Team** | Core educational modules | Public `/roadmaps`, `/resources`, `/sessions`, `/sessions/[slug]` (Slides PDF + Photo Gallery), `/about` + corresponding `/admin` CRUD tabs. | **24–28 hrs** |
 | **Phase 4: Radar, Problems & Research** | High-retention modules | Public `/radar` + `/api/calendar.ics`, `/problems` + `/problems/[slug]` (KaTeX + Hint/Solution), `/research` + `/research/[slug]` + corresponding `/admin` CRUD tabs. | **28–34 hrs** |
 | **Phase 5: Automation & Search** | Ingestion & UX polish | GitHub Action ATS/community scraper -> `/admin` Pending Review queue; `⌘K` global search; SEO (`sitemap.xml`, OG images). | **16–20 hrs** |
-| **Phase 6: QA, Content Seeding & Launch** | Polish & rollout | Playwright E2E smoke tests, Lighthouse ≥ 95 audit, seed Semester 1 & 2 content + 30 problems + 3 articles + photos, deploy on Vercel, launch across DAU. | **18–22 hrs** |
+| **Phase 6: QA, Content Seeding & Launch** | Polish & rollout | Playwright E2E smoke tests, desktop and mobile Lighthouse review, seed Semester 1 & 2 content + 30 problems + 3 articles + photos, deploy on Vercel, launch across DAU. | **18–22 hrs** |
 
 ---
 

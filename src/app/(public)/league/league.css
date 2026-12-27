@@ -1,0 +1,714 @@
+.ql {
+  font-variant-numeric: tabular-nums;
+}
+.ql-intro,
+.ql-rules {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 6vw;
+  padding-block: clamp(48px, 6vw, 90px);
+  align-items: center;
+}
+.ql-intro h1 {
+  font-size: clamp(44px, 6.4vw, 96px);
+  letter-spacing: -0.068em;
+  margin: 15px 0 18px;
+}
+.ql-intro p {
+  max-width: 45ch;
+  font-size: clamp(17px, 1.4vw, 21px);
+  line-height: 1.58;
+}
+.ql-intro .actions {
+  margin-top: 28px;
+  gap: 14px 26px;
+}
+.ql-rule-link {
+  font-size: 14px;
+  padding: 10px 0;
+}
+.ql-curve {
+  color: var(--mint);
+  font-family: var(--font-jet), monospace;
+  text-align: center;
+  position: relative;
+}
+.ql-curve svg {
+  width: 100%;
+  max-height: 265px;
+  text-anchor: middle;
+  margin-inline: auto;
+}
+.ql-axis,
+.ql-curve span,
+.ql-head,
+.ql-round small {
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-size: 12px;
+}
+.ql-curve span,
+.ql-head {
+  text-transform: uppercase;
+}
+.ql-curve text {
+  fill: var(--ink);
+  font-size: 17px;
+}
+.ql-curve .ql-axis {
+  font-size: 14px;
+  fill: var(--muted);
+}
+.ql-lines {
+  stroke: var(--border);
+  stroke-dasharray: 2 4;
+  fill: none;
+}
+.ql-trace {
+  stroke: currentColor;
+  stroke-width: 2.5;
+  fill: none;
+  stroke-dasharray: 1;
+}
+.ql-curve circle {
+  stroke: var(--bg);
+  stroke-width: 2.5;
+  fill: currentColor;
+}
+.ql-board {
+  border-top: 1px solid var(--border);
+  padding: 38px 0 0;
+}
+.ql-heading,
+.ql-toolbar,
+.ql-round,
+.ql-tools,
+.ql-log > div,
+.ql-winners {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.ql-board select {
+  width: auto;
+  font-size: 14px;
+  max-width: min(46%, 430px);
+  background-color: var(--panel);
+  text-overflow: ellipsis;
+}
+.ql-toolbar {
+  border-bottom: 1px solid var(--border);
+  margin-top: 16px;
+}
+.ql-tabs {
+  display: flex;
+  gap: clamp(22px, 3vw, 48px);
+}
+.ql-tabs a {
+  font-weight: 550;
+  color: var(--muted);
+  padding: 17px 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.ql-tabs a:hover,
+.ql-tabs [aria-current] {
+  color: var(--mint);
+  border-color: var(--mint);
+}
+.ql-round {
+  padding: 32px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ql-round .label {
+  color: var(--mint);
+}
+.ql-round h3 {
+  margin: 8px 0;
+}
+.ql-round small {
+  letter-spacing: 0;
+  margin-top: 4px;
+}
+.ql-note,
+.ql-winners {
+  padding-block: 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.ql-winners {
+  justify-content: flex-start;
+  color: var(--mint);
+}
+.ql-tools {
+  font-size: 14px;
+  color: var(--muted);
+  padding: 20px 0;
+}
+.ql-tools label {
+  display: flex;
+  position: relative;
+  align-items: center;
+  width: 260px;
+}
+.ql-tools svg {
+  position: absolute;
+  left: 13px;
+}
+.ql-tools input {
+  padding-left: 38px;
+}
+.ql-columns {
+  display: grid;
+  grid-template-columns: 8% 1fr 16% 12% 13% 20px;
+  gap: 12px;
+  align-items: center;
+  text-align: right;
+  padding: 17px 12px;
+  font-family: var(--font-jet), monospace;
+}
+.ql-columns > :nth-child(-n + 2) {
+  text-align: left;
+}
+.ql-head {
+  background: var(--panel);
+}
+.ql-player summary {
+  font-size: 15px;
+  font-weight: 450;
+  letter-spacing: 0;
+  transition: background-color 0.18s;
+}
+.ql-player summary::after {
+  display: none;
+}
+.ql-player summary > :nth-child(2) {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 16px;
+}
+.ql-player strong {
+  font-weight: 600;
+}
+.ql-player summary > strong {
+  font-size: 19px;
+}
+.ql-lead summary > :first-child,
+.ql-lead summary > strong {
+  color: var(--mint);
+}
+.ql-player[open],
+.ql-player summary:hover {
+  background: var(--panel);
+}
+.ql-player[open] summary > svg {
+  transform: rotate(180deg);
+}
+.ql-log {
+  padding: 12px 20px 0;
+  font-size: 14px;
+}
+.ql-log > div {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.ql-log span {
+  color: var(--muted);
+}
+.ql-blank {
+  padding: 44px 0 22px;
+}
+.ql-blank p {
+  margin: 10px 0 16px;
+}
+.ql-blank h3 {
+  font-size: 22px;
+}
+.ql-blank .accent,
+.ql-rules a {
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ql-rules a {
+  color: var(--ink);
+}
+.ql-rules a:hover {
+  color: var(--mint);
+}
+.ql-rules {
+  margin-top: 60px;
+  align-items: start;
+  grid-template-columns: 1fr 1.7fr;
+  border-top: 1px solid var(--border);
+}
+.ql-rules h2 {
+  margin-top: 14px;
+}
+.ql-rules h3 {
+  font-size: 21px;
+  letter-spacing: -0.025em;
+}
+.ql-rules p {
+  margin: 10px 0 26px;
+  max-width: 66ch;
+}
+.ql-solution {
+  margin-top: 28px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ql-trace {
+    animation: ql-draw 1.1s cubic-bezier(0.16, 0.66, 0.4, 1) both;
+  }
+  .ql-curve circle {
+    animation: ql-rise 0.4s 0.38s both;
+  }
+  .ql-enter,
+  .ql-player[open] .ql-log {
+    animation: ql-rise 0.26s ease-out both;
+  }
+  .ql-player svg {
+    transition: transform 0.18s;
+  }
+  .ql-board[aria-busy="true"] .ql-enter {
+    opacity: 0.65;
+    animation: none;
+  }
+  @keyframes ql-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes ql-rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+@media (max-width: 850px) {
+  .ql-intro {
+    gap: 3vw;
+  }
+  .ql-intro .actions {
+    gap: 8px 18px;
+  }
+  .ql-intro .btn {
+    padding: 0 14px;
+    font-size: 14px;
+  }
+  .ql-columns {
+    grid-template-columns: 8% 1fr 17% 12% 13% 16px;
+    gap: 8px;
+  }
+}
+@media (max-width: 710px) {
+  .ql-intro,
+  .ql-rules {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .ql-intro {
+    padding: 42px 0 30px;
+  }
+  .ql-intro .actions {
+    margin-top: 18px;
+  }
+  .ql-intro h1 {
+    font-size: clamp(40px, 11.8vw, 62px);
+  }
+  .ql-curve {
+    width: min(100%, 372px);
+    margin: auto;
+  }
+  .ql-curve span {
+    font-size: 11px;
+  }
+  .ql-board {
+    padding-top: 28px;
+  }
+  .ql-toolbar {
+    margin-top: 5px;
+    gap: 12px;
+  }
+  .ql-toolbar:has(select) {
+    padding-bottom: 14px;
+  }
+  .ql-tabs {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ql-tabs a {
+    font-size: 15px;
+  }
+  .ql-board select,
+  .ql-tools label {
+    max-width: none;
+    width: 100%;
+    font-size: 16px;
+  }
+  .ql-columns {
+    grid-template-columns: 35px 1fr 65px 16px;
+    padding: 16px 4px;
+    gap: 6px;
+  }
+  .ql-columns > :nth-child(3),
+  .ql-columns > :nth-child(4) {
+    display: none;
+  }
+  .ql-head {
+    font-size: 11px;
+  }
+  .ql-player summary > :nth-child(2) {
+    font-size: 15px;
+  }
+  .ql-log {
+    padding: 10px;
+  }
+  .ql-log > div {
+    gap: 4px;
+  }
+  .ql-log span {
+    width: 100%;
+  }
+  .ql-round {
+    padding-block: 24px;
+  }
+  .ql-rules {
+    margin-top: 38px;
+  }
+}
+
+.ql-compact {
+  display: none;
+}
+@media (max-width: 710px) {
+  .ql-compact {
+    display: block;
+    font-size: 12px;
+    margin-top: 3px;
+    letter-spacing: 0;
+  }
+}
+
+.ql-season .ql-intro {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px 30px;
+  flex-wrap: wrap;
+  padding-block: clamp(26px, 3vw, 52px);
+  align-items: end;
+}
+.ql-season .ql-intro h1 {
+  font-size: clamp(40px, 5vw, 72px);
+  margin: 8px 0 10px;
+}
+.ql-season .ql-intro p {
+  max-width: 66ch;
+  font-size: 16px;
+}
+.ql-rule-link,
+.ql-group {
+  color: var(--mint);
+  font-size: 14px;
+  font-weight: 550;
+}
+.ql-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+}
+.ql-rule-link:hover,
+.ql-group:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ql-rules .ql-curve {
+  margin: 30px auto 0;
+}
+.ql-season .ql-board {
+  padding-top: 24px;
+}
+.ql-season .ql-toolbar {
+  margin-top: 10px;
+}
+.ql-round {
+  padding-block: 20px;
+  gap: 10px;
+}
+.ql-round h3 {
+  margin: 4px 0;
+  font-size: clamp(22px, 2vw, 30px);
+}
+.ql-round .actions {
+  margin: 0;
+  gap: 12px 24px;
+}
+.ql-round p {
+  font-size: 14px;
+}
+.ql-round small {
+  display: block;
+}
+.ql {
+  --gold: #ffd177;
+  --silver: #bedbea;
+  --bronze: #f5a681;
+}
+[data-theme="light"] .ql {
+  --gold: #895500;
+  --silver: #3c6079;
+  --bronze: #9a4828;
+}
+.ql [data-place="1"] {
+  --medal: var(--gold);
+}
+.ql [data-place="2"] {
+  --medal: var(--silver);
+}
+.ql [data-place="3"] {
+  --medal: var(--bronze);
+}
+.ql-podium {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  padding: 22px 10% 0;
+  gap: 5px;
+
+  border-bottom: 1px solid var(--border);
+}
+.ql-step {
+  flex: 0 1 33.333%;
+  text-align: center;
+  color: var(--medal);
+}
+.ql-step[data-place="2"] {
+  order: -1;
+}
+.ql-medal {
+  width: clamp(92px, 9vw, 120px);
+  margin: 0 auto 2px;
+}
+.ql-step[data-place="1"] .ql-medal {
+  width: clamp(110px, 11vw, 148px);
+}
+.ql-plinth {
+  padding: 12px 8px 14px;
+  background: color-mix(in srgb, var(--medal) 6%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--medal) 30%, var(--panel));
+  border-top: 3px solid var(--medal);
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+}
+.ql-step[data-place="1"] .ql-plinth {
+  padding-bottom: 44px;
+}
+.ql-step[data-place="2"] .ql-plinth {
+  padding-bottom: 26px;
+}
+.ql-score {
+  font:
+    600 13px var(--font-jet),
+    monospace;
+}
+.ql-score strong {
+  font-size: clamp(23px, 2vw, 32px);
+  letter-spacing: -0.05em;
+}
+.ql-tied {
+  max-height: 135px;
+  overflow: auto;
+}
+.ql-tied button {
+  display: block;
+  width: 100%;
+  color: var(--ink);
+  line-height: 1.4;
+  font-weight: 650;
+  font-size: clamp(15px, 1.25vw, 20px);
+  padding: 5px;
+  min-height: 46px;
+}
+.ql-tied button:focus-visible {
+  outline-offset: -3px;
+}
+.ql-tied button:hover {
+  color: var(--medal);
+}
+.ql-tied button + button {
+  border-top: 1px solid var(--border);
+}
+.ql-tied small {
+  display: block;
+  color: var(--muted);
+  font:
+    400 13px/1.6 var(--font-jet),
+    monospace;
+}
+.ql-player summary > :first-child {
+  color: var(--medal, var(--muted));
+  font-weight: 600;
+}
+.ql-player summary > strong {
+  color: var(--medal, var(--ink));
+}
+.ql-mark {
+  width: 34px;
+  height: 34px;
+  background: #12212f;
+  float: left;
+  margin-right: 12px;
+  border-radius: 6px;
+}
+.ql-player summary > :nth-child(2) {
+  line-height: 1.45;
+  align-content: center;
+}
+.ql-player summary > :nth-child(2) > strong {
+  display: block;
+  padding-top: 5px;
+}
+.ql-player summary > :nth-child(2):has(small:not(.ql-compact)) > strong {
+  padding-top: 0;
+}
+.ql-player summary > :nth-child(2) small:not(.ql-compact) {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ql-flame {
+  color: var(--bronze);
+  display: inline-block;
+  margin-right: 5px;
+  vertical-align: -2px;
+  fill: color-mix(in srgb, var(--bronze) 20%, transparent);
+}
+.ql-form {
+  display: flex;
+  justify-content: end;
+  gap: 2px;
+  margin-top: 5px;
+}
+.ql-form i {
+  width: 6px;
+  height: 8px;
+  border-radius: 1px;
+  background: var(--border);
+}
+.ql-form [data-result="miss"] {
+  background: var(--bronze);
+}
+.ql-form [data-result="solved"] {
+  background: var(--mint);
+}
+.ql-form [data-result="placed"] {
+  background: var(--gold);
+}
+.ql-key {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 0 0 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ql-step {
+    animation: ql-lift 0.42s 0.12s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+  }
+  .ql-step[data-place="1"] {
+    animation-delay: 0.22s;
+  }
+  .ql-step[data-place="3"] {
+    animation-delay: 0.04s;
+  }
+  @keyframes ql-lift {
+    from {
+      opacity: 0;
+      transform: translateY(15px);
+    }
+  }
+  .ql-medal {
+    transition: transform 0.22s ease-out;
+  }
+  .ql-form i {
+    transform-origin: center bottom;
+    animation: ql-mark-in 0.25s ease-out backwards;
+  }
+  @keyframes ql-mark-in {
+    from {
+      transform: scaleY(0.1);
+      opacity: 0;
+    }
+  }
+  .ql-step:focus-within .ql-medal,
+  .ql-step:hover .ql-medal {
+    transform: translateY(-4px);
+  }
+}
+@media (max-width: 850px) {
+  .ql-podium {
+    padding-inline: 2%;
+  }
+}
+@media (max-width: 710px) {
+  .ql-podium {
+    padding: 16px 0 0;
+    gap: 3px;
+  }
+  .ql-medal {
+    width: min(90%, 84px);
+  }
+  .ql-step[data-place="1"] .ql-medal {
+    width: min(98%, 100px);
+  }
+  .ql-plinth {
+    padding: 10px 2px 6px;
+  }
+  .ql-step[data-place="1"] .ql-plinth {
+    padding-bottom: 26px;
+  }
+  .ql-step[data-place="2"] .ql-plinth {
+    padding-bottom: 16px;
+  }
+  .ql-score {
+    font-size: 10px;
+  }
+  .ql-score strong {
+    font-size: 19px;
+  }
+  .ql-tied button {
+    font-size: 13px;
+    padding: 4px 1px;
+  }
+  .ql-tied small {
+    font-size: 11px;
+  }
+  .ql-mark,
+  .ql-key {
+    display: none;
+  }
+  .ql-player summary > :nth-child(2) > strong {
+    padding: 0;
+  }
+  .ql-season .ql-intro {
+    gap: 4px;
+  }
+  .ql-round .actions {
+    gap: 8px 14px;
+  }
+  .ql-round .btn {
+    font-size: 14px;
+    padding: 0 12px;
+  }
+}

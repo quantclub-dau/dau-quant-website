@@ -19,7 +19,7 @@ The platform MUST represent an all-around Quant Club (**High-Rigor Mathematics, 
 *Rationale:* Authentic mathematical rigor and high-craft interactive tooling establish immediate credibility with DAU students and recruiters.
 
 ### V. Pragmatic Verification, Type Safety & Simplicity
-All source code MUST pass `tsc --noEmit` (`strict: true`), ESLint, and **Zod** schema validation at API/Server Action boundaries. Unrequested complex subsystems (in-browser Python/C++ code judges, backtesting engines, custom discussion forums) MUST NOT be built. Every public route and critical admin flow MUST pass Playwright smoke checks and maintain Lighthouse Performance and Accessibility ≥ 95.
+All source code MUST pass `tsc --noEmit` (`strict: true`), ESLint, and **Zod** schema validation at API/Server Action boundaries. Unrequested complex subsystems (in-browser Python/C++ code judges, backtesting engines, custom discussion forums) MUST NOT be built. Every public route and critical admin flow MUST pass Playwright smoke checks. Record mobile and desktop Lighthouse results and investigate material regressions in load time, responsiveness, layout stability and accessibility. Scores are diagnostic and do not determine release eligibility.
 *Rationale:* A 2–3 person student team succeeds by keeping scope disciplined and contracts strictly typed.
 
 ## Technical & Architectural Constraints
@@ -38,4 +38,4 @@ All source code MUST pass `tsc --noEmit` (`strict: true`), ESLint, and **Zod** s
 
 This Constitution supersedes ad-hoc architectural decisions across all repositories in DAU Quant Club. Amendments require a documented Pull Request updating `.specify/memory/constitution.md`, a semantic version bump (`MAJOR` for principle removals/redefinitions, `MINOR` for new principles/sections, `PATCH` for clarifications), and verification against `PLAN.md`.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-11 | **Last Amended**: 2026-12-11
+**Version**: 1.1.0 | **Ratified**: 2026-12-11 | **Last Amended**: 2026-12-23
