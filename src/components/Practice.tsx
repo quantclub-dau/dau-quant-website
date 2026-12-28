@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { Bookmark, CircleCheck } from "lucide-react";
 
 type Marks = Record<string, { saved?: boolean; solved?: boolean }>;
@@ -49,9 +50,11 @@ function number(s: string) {
 export function Answer({
   answer,
   tolerance = 0,
+  onCorrect,
 }: {
   answer: string;
   tolerance?: number;
+  onCorrect?: () => void;
 }) {
   const [feedback, set] = useState("");
   return (
@@ -60,12 +63,11 @@ export function Answer({
       onSubmit={(e) => {
         e.preventDefault();
         const v = String(new FormData(e.currentTarget).get("answer")).trim();
-        set(
+        const right =
           v.toLowerCase() === answer.trim().toLowerCase() ||
-            Math.abs(number(v) - number(answer)) < tolerance + 0.00001
-            ? "Correct!"
-            : "Try again or open the hint.",
-        );
+          Math.abs(number(v) - number(answer)) < tolerance + 0.00001;
+        set(right ? "Correct!" : "Not yet. Try again or open the hint.");
+        if (right) onCorrect?.();
       }}
     >
       <label htmlFor="answer">Your answer</label>
@@ -88,16 +90,34 @@ export function Practice({
   id,
   answer,
   tolerance,
+  next,
 }: {
   id: string;
   answer?: string | null;
   tolerance?: number;
+  next?: { title: string; href: string };
 }) {
   const { marks, toggle, offline } = usePractice();
   const mark = marks[id];
   return (
     <section className="practice">
-      {answer && <Answer answer={answer} tolerance={tolerance} />}
+      {answer && (
+        <Answer
+          answer={answer}
+          tolerance={tolerance}
+          onCorrect={() => {
+            if (!mark?.solved) toggle(id, "solved");
+          }}
+        />
+      )}
+      {mark?.solved && next && (
+        <p>
+          Next:{" "}
+          <Link className="answer-next" href={next.href}>
+            {next.title}
+          </Link>
+        </p>
+      )}
       <div className="actions">
         <button
           className="btn small"

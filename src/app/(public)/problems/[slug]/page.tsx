@@ -51,9 +51,7 @@ export default async function Page({ params }: Props) {
               {p.round ? (
                 <>
                   From the Quant League round{" "}
-                  <Link href={"/league/" + p.round.slug}>
-                    {p.round.title}
-                  </Link>
+                  <Link href={"/league/" + p.round.slug}>{p.round.title}</Link>
                 </>
               ) : (
                 p.source_credit
@@ -61,6 +59,18 @@ export default async function Page({ params }: Props) {
             </small>
             <CopyText text={p.statement_md} />
           </div>
+        </div>
+        <aside className="solve-side">
+          <Figure topic={p.topic} />
+          <Practice
+            key={p.code}
+            id={p.code}
+            answer={p.quick_answer}
+            tolerance={p.tolerance}
+            next={next && { title: next.title, href: "/problems/" + next.slug }}
+          />
+        </aside>
+        <div>
           {p.hint_md && (
             <details>
               <summary>Hint</summary>
@@ -71,15 +81,6 @@ export default async function Page({ params }: Props) {
             <summary>Step-by-step solution</summary>
             <MathText>{p.solution_md}</MathText>
           </details>
-        </div>
-        <aside className="solve-side">
-          <Figure topic={p.topic} />
-          <Practice
-            key={p.code}
-            id={p.code}
-            answer={p.quick_answer}
-            tolerance={p.tolerance}
-          />
           {related.length > 0 && (
             <nav className="related" aria-label={"More " + topic}>
               <strong>More {topic.toLowerCase()}</strong>
@@ -91,7 +92,7 @@ export default async function Page({ params }: Props) {
               ))}
             </nav>
           )}
-        </aside>
+        </div>
       </div>
       <nav className="pager" aria-label="Problems">
         {previous && (

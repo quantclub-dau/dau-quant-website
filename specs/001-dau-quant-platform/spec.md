@@ -19,6 +19,7 @@ A DAU student visits the homepage for the first time or returns weekly to check 
 
 1. **Given** published club content and site settings exist, **When** a visitor loads the homepage on desktop or mobile, **Then** they see the active announcement/telemetry bar, club metrics reflecting current counts, and zero hardcoded placeholder text.
 2. **Given** a visitor is viewing the homepage workbench, **When** they click "Sample Paths", switch to the Order Book view, or submit an answer in the Daily Puzzle tab, **Then** the simulation regenerates empirical paths, displays depth levels, or validates the submitted answer against the weekly pick without page reload.
+3. **Given** the homepage is open, **When** a League round is open or coming up, **Then** a "This week" section names it with its closing or opening time and links to it, beside the weekly problem. With no round, it explains the League and links there.
 
 ---
 
@@ -80,6 +81,7 @@ A student filters the Quant Problem Bank by topic (Probability, Combinatorics, S
 
 1. **Given** published problems exist across topics and difficulties, **When** a student opens `/problems/[slug]`, **Then** the problem statement renders mathematical formulas legibly and both Hint and Solution sections start collapsed.
 2. **Given** one problem is marked as the weekly pick, **When** a visitor opens the homepage Daily Puzzle widget, **Then** that problem is featured automatically.
+3. **Given** a student enters a correct answer, **When** it is checked, **Then** the problem is marked solved on that device and the page offers another problem. On a phone the answer box comes before the hint and solution.
 
 ---
 
@@ -203,6 +205,7 @@ A DAU student signs in with a verified `@dau.ac.in` account, chooses a public na
 - **LG-013**: A round holds one to twelve questions. Coordinators can add questions until it closes, but cannot remove one after a student opens the round.
 
 - **LG-014**: Questions from closed, published rounds appear in the problem bank within five minutes. Cancelled questions stay out, and unpublishing a round removes its questions. Nothing is copied, so corrections carry over.
+- **LG-015**: A visitor without a player name reads how the League works before the standings. A player sees the round and standings first.
 
 ## Coding board
 The Codeforces standings live at `/league/coding` and stay separate from the weekly League. They are hidden by default so students see one League. A publishing coordinator can show them from Settings. While hidden, the address and older `/league` links open the weekly League.

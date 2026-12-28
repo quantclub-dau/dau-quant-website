@@ -99,3 +99,9 @@ The editor suite publishes and withdraws a session, clicks a whole row, presses 
 Closing a form with `pushState` and then calling `router.refresh()` left the old list on screen in 10 of 209 repeated saves. One `router.push` to the list replaced both steps, and 285 of 285 saves then showed the new entry. Keep it as one navigation.
 
 About one coordinator page load in a hundred logs React error 418 under heavy parallel load. The previous release does the same, so it did not start here. React redraws the page and recovers. The cause is still unknown.
+
+## Public journeys
+
+Eleven public pages were loaded in the dark theme at 320, 390, 768 and 1440 pixels, and in the light theme at 390 and 1440, without sideways scrolling. The homepage, League, a problem and a missing page passed the axe rules. The browser suite now checks that the answer box comes before the hint on a phone, that a correct answer saves progress and leads on, and that a missing page keeps the menu.
+
+React error 418 also appeared once on a public problem page in 88 loads, so it is not limited to the coordinator area.

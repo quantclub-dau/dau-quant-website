@@ -85,7 +85,11 @@ test("Practice persists and accepts equivalent fractions", async ({ page }) => {
   await page.getByRole("button", { name: "Check", exact: true }).click();
   await expect(page.getByText("Correct!")).toBeVisible();
   await page.getByText("Save for later").click();
-  await page.getByText("Mark solved").click();
+  // A correct answer marks the problem and offers the next one.
+  await expect(page.locator(".answer-next")).toHaveAttribute(
+    "href",
+    /^\/problems\//,
+  );
   await page.goto("/problems");
   await expect(page.getByText("1 of 30 solved")).toBeVisible();
   await page.getByLabel("Practice progress").selectOption("saved");
@@ -267,4 +271,26 @@ test("Choose a topic from the home page and the problem list", async ({
       page.locator(`a[href="/problems?Topic=${encodeURIComponent(label)}"]`),
     ).toHaveCount(1);
   }
+});
+test("A phone reaches the answer box before the hint", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/problems/first-six");
+  const top = async (name: string) =>
+    (await page.getByText(name, { exact: true }).first().boundingBox())!.y;
+  expect(await top("Your answer")).toBeLessThan(await top("Hint"));
+});
+test("A wrong address keeps the menu and offers ways on", async ({ page }) => {
+  const response = await page.goto("/no-such-page");
+  expect(response!.status()).toBe(404);
+  await expect(page.locator("header #nav")).toBeAttached();
+  await page
+    .locator("main")
+    .getByRole("link", { name: "Problems", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/problems$/);
+});
+test("The homepage leads to the League", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /Join the League/ }).click();
+  await expect(page).toHaveURL(/\/league$/);
 });

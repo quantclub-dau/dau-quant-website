@@ -119,6 +119,47 @@ export default async function League({
       : undefined;
   const left =
     opened?.questions?.filter((q) => !outcome(q).done).length ?? null;
+  // Newcomers read this before the standings. Players find it further down.
+  const rules = (
+    <section className="band lg-rules" id="rules">
+      <div>
+        <h2>How it works</h2>
+        {!me?.name && (
+          <ol className="lg-steps">
+            <li>Sign in with your DAU Google account and choose a name.</li>
+            <li>Answer the questions any time before the round closes.</li>
+            <li>See the solutions and your place once it closes.</li>
+          </ol>
+        )}
+        <Ladder />
+      </div>
+      <dl>
+        <dt>Harder questions earn more</dt>
+        <dd>
+          A round stays open for days, and new questions can appear until it
+          closes. There is no timer, and speed never decides a place. Equal
+          points share a place.
+        </dd>
+        <dt>A second try costs a little</dt>
+        <dd>
+          Number questions give three attempts, worth 100%, 80% and 60%.
+          Questions with several correct options give two. Single choice gives
+          one.
+        </dd>
+        <dt>The numbers are yours</dt>
+        <dd>
+          Some questions give each student different values, so a friend’s
+          answer won’t fit. Discuss the method after the round closes.
+        </dd>
+        <dt>The final decides the champion</dt>
+        <dd>
+          Each semester ends with a short supervised final on campus. Season
+          points break a tie. Coordinators who can see answers play without a
+          rank.
+        </dd>
+      </dl>
+    </section>
+  );
   return (
     <>
       <section className="grid-bg lg-hero">
@@ -245,6 +286,7 @@ export default async function League({
             </Link>
           </section>
         )}
+        {!me?.name && rules}
         <section className="band" id="season">
           <div className="section-head">
             <h2>Season table</h2>
@@ -337,37 +379,7 @@ export default async function League({
             </div>
           </section>
         )}
-        <section className="band lg-rules" id="rules">
-          <div>
-            <h2>How it works</h2>
-            <Ladder />
-          </div>
-          <dl>
-            <dt>Harder questions earn more</dt>
-            <dd>
-              A round stays open for days, and new questions can appear until it
-              closes. There is no timer, and speed never decides a place. Equal
-              points share a place.
-            </dd>
-            <dt>A second try costs a little</dt>
-            <dd>
-              Number questions give three attempts, worth 100%, 80% and 60%.
-              Questions with several correct options give two. Single choice
-              gives one.
-            </dd>
-            <dt>The numbers are yours</dt>
-            <dd>
-              Some questions give each student different values, so a friend’s
-              answer won’t fit. Discuss the method after the round closes.
-            </dd>
-            <dt>The final decides the champion</dt>
-            <dd>
-              Each semester ends with a short supervised final on campus. Season
-              points break a tie. Coordinators who can see answers play without
-              a rank.
-            </dd>
-          </dl>
-        </section>
+        {me?.name && rules}
         <section className="band lg-between">
           <span className="lg-sum" aria-hidden>
             {sums(today(now))().text}

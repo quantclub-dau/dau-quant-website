@@ -501,6 +501,18 @@
   grid-template-columns: 1fr 1.5fr;
   gap: clamp(32px, 7vw, 110px);
 }
+.lg-steps {
+  margin: 20px 0 8px;
+  padding-left: 22px;
+  list-style: decimal;
+  display: grid;
+  gap: 10px;
+  max-width: 40ch;
+}
+.lg-steps li::marker {
+  color: var(--mint);
+  font-weight: 600;
+}
 .lg-ladder {
   max-width: 360px;
   margin-top: 26px;

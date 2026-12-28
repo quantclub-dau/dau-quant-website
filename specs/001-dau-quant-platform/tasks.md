@@ -193,6 +193,12 @@ description: "Dependency-ordered task list for DAU Quant Club Platform"
 - [x] Rebuild the round editor with a checklist, closed questions and option rows.
 - [x] Cover publishing, withdrawing, Back and row clicks in the editor suite.
 
+## Public journeys
+- [x] Put the League round and weekly problem together on the homepage.
+- [x] Order the problem page by how students solve, and lead on after a correct answer.
+- [x] Explain the League to newcomers before the standings.
+- [x] Keep the menu on missing pages and drop the repeated roadmap on phones.
+
 ## Weekly League
 - [x] Add the League tables, functions and role tests.
 - [x] Add student sign-in, the round workspace, season paths, standings and solutions.

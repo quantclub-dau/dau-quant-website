@@ -16,6 +16,10 @@ Use local course materials for a credential-free build. Connected installations 
 ## Return visits
 First task for a returning student is to pick up an exercise. One option was a new dashboard above the homepage hero, pushing the math surface out of view. Chosen composition keeps the figure and places a thin progress line above problem filters with inline bookmarks and solved states. Only the problem page holds the answer input. For coordinators, settings sit in the existing editor column with named fields and a single save action per group.
 
+A problem page follows the order of solving: statement, answer box, hint, solution, related problems. Wide screens place the answer beside the statement, but the markup keeps that order for phones and keyboards. A correct answer marks the problem solved and links to the next one, so nobody has to go back to the list.
+
+Phones show each roadmap as a list only. The branching map repeats the same steps and needs width to read. A wrong address keeps the site menu and lists four places to go.
+
 ## Roster photography
 
 The team page uses the original photographs with individual browser clipping paths. The full portrait and circular thumbnail share the same silhouette. A plain blue-grey background keeps the members visible in both themes. The local sources live in `public/team`. A built-in ImageGen extraction trial for Vedant changed facial details, so the site uses no generated faces.
@@ -32,12 +36,14 @@ A student arrives to answer this week's questions. The first screen therefore ho
 
 The question page gives the statement the largest type and keeps attempts, their value and the confidence choice beside the answer. The last attempt asks for confirmation. Puzzle sites and mental maths apps informed the pace of one question at a time with immediate feedback. Speed belongs only to the drill, because places never depend on time.
 
+Someone without a player name gets three steps and the rules before the standings, because a table of strangers does not explain how to join. Players see the rules lower down.
+
 ## Coding board
 Students need the current problem first and a way to check scores after solving. A podium sketch put three names above the action and left a hole on an empty week. A second sketch pairs the league title with the scoring curve at 1440px and stacks them at 390px. Use that composition with a round strip and a compact standings ledger. Keep the club type, mint on navy, warm light theme, tabular digits and hairlines. Animate the actual bonus steps and row transitions only when motion is welcome. Never fill an empty leaderboard with sample competitors.
 
 ## Visual refinement
 
-For students deciding what to try first, the homepage keeps the interactive surface beside the introduction at 1440px and places it after the two links at 390px. A static strip of subject names occupied the first slot after the introduction. The weekly problem now fills that slot with the title, level and direct link. Admin-edited subjects appear in the study index. The workbench uses text tabs and a rule to leave the charts more room.
+For students deciding what to try first, the homepage keeps the interactive surface beside the introduction at 1440px and places it after the two links at 390px. A static strip of subject names occupied the first slot after the introduction. That slot now answers "what is on this week?" with two links side by side: the League round and the weekly problem. They stack on phones, League first. Admin-edited subjects appear in the study index. The workbench uses text tabs and a rule to leave the charts more room.
 
 The mesh draws along the sampled rows for up to 720 ms. A new set of paths is revealed along the time axis, and depth bars grow from the bid and ask columns. Motion finishes once and respects reduced motion. The podium retains place colours without decorative background waves.
 
