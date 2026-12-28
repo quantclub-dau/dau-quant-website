@@ -6,6 +6,9 @@ import { dateLabel, readable } from "@/lib/schema";
 import Workbench from "@/components/Workbench";
 import { MathText } from "@/components/MathText";
 import { catalog } from "@/lib/catalog";
+import { ist } from "@/lib/league-scores";
+import { phase } from "@/lib/quant";
+import { leagueHome } from "@/lib/student";
 import Atlas from "@/components/Atlas";
 import TrackMap from "@/components/TrackMap";
 import { Entry } from "@/components/Editorial";
@@ -14,10 +17,14 @@ import { Formula } from "@/components/Formula";
 import { Level } from "@/components/Level";
 const subjects = new Intl.ListFormat("en-IN");
 export default async function Home() {
-  const c = await catalog(),
-    { hero: h, workbench, marquee_items } = c.settings,
+  const [c, league] = await Promise.all([catalog(), leagueHome()]);
+  const { hero: h, workbench, marquee_items } = c.settings,
     p = c.problems.find((p) => p.is_weekly_pick);
   const now = Date.now();
+  // Rounds arrive newest first, so the last match comes soonest.
+  const open = league?.rounds.findLast((r) => phase(r, now) === "open");
+  const coming = league?.rounds.findLast((r) => phase(r, now) === "upcoming");
+  const round = open ?? coming;
   const session = c.sessions
     .filter((s) => s.is_upcoming && Date.parse(s.held_at) >= now)
     .sort((a, b) => Date.parse(a.held_at) - Date.parse(b.held_at))[0];
@@ -79,24 +86,51 @@ export default async function Home() {
           />
         </div>
       </section>
-      {p && (
-        <aside className="weekly" aria-label="Featured problem">
-          <Link className="wrap" href={"/problems/" + p.slug}>
-            <Figure topic={p.topic} />
-            <div className="weekly-body">
+      <section className="weekly" aria-label="This week">
+        <div className="wrap">
+          <Link className="weekly-league" href="/league">
+            <span className="weekly-tag">
+              {open
+                ? "Quant League, open now"
+                : coming
+                  ? "Quant League, next round"
+                  : "Quant League"}
+            </span>
+            <strong>
+              {round?.title ?? "Weekly questions for DAU students"}
+            </strong>
+            <p>
+              {open
+                ? "Answer in your own time and climb the season table. Closes " +
+                  ist(open.closes_at) +
+                  "."
+                : coming
+                  ? "Opens " +
+                    ist(coming.opens_at) +
+                    ". Sign in early and choose the name others will see."
+                  : "Sign in with your university account and choose the name others will see. Practise until the next round opens."}
+            </p>
+            <span className="btn primary">
+              {open ? "Play this round" : "Join the League"}{" "}
+              <ArrowRight aria-hidden />
+            </span>
+          </Link>
+          {p && (
+            <Link className="weekly-problem" href={"/problems/" + p.slug}>
               <span className="weekly-tag">Problem of the week</span>
               <strong>{p.title}</strong>
               <MathText>{p.statement_md}</MathText>
-            </div>
-            <span className="weekly-go">
-              <Level value={readable(p.difficulty)} />
-              <span className="btn">
-                Solve it <ArrowRight aria-hidden />
+              <span className="weekly-go">
+                <span className="btn">
+                  Solve it <ArrowRight aria-hidden />
+                </span>
+                <Level value={readable(p.difficulty)} />
               </span>
-            </span>
-          </Link>
-        </aside>
-      )}
+              <Figure topic={p.topic} />
+            </Link>
+          )}
+        </div>
+      </section>
       <Workbench settings={workbench} slug={p?.slug} answer={p?.quick_answer}>
         {p ? (
           <>
@@ -129,10 +163,10 @@ export default async function Home() {
           <h2>Around the club</h2>
           <div className="around">
             {[
-              ["League", "Weekly questions and a season table"],
               ["Sessions", "Workshops, talks and their slides"],
               ["Radar", "Contest and internship deadlines"],
               ["Resources", "Books and courses by level"],
+              ["Roadmaps", "What to learn first, step by step"],
             ].map(([name, desc]) => (
               <Link key={name} href={"/" + name.toLowerCase()}>
                 {name}

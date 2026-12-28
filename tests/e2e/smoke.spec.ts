@@ -168,8 +168,8 @@ test("The weekly link and simulation work with motion on or off", async ({
 }) => {
   await page.goto("/");
   const pick = page
-    .getByRole("complementary", { name: "Featured problem" })
-    .getByRole("link");
+    .getByRole("region", { name: "This week" })
+    .getByRole("link", { name: /Solve it/ });
   await expect(pick).toHaveAttribute("href", "/problems/first-six");
   const sample = page.getByRole("button", { name: "Sample paths" });
   await sample.click();

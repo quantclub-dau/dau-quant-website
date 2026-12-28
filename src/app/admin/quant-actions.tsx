@@ -30,6 +30,8 @@ async function ask(name: string, args: object): Promise<Result> {
     return { error: "Couldn’t save. Check your connection and try again." };
   revalidatePath("/admin/league");
   revalidatePath("/league", "layout");
+  // The homepage names the open round.
+  revalidatePath("/");
   // Closed rounds also appear in the problem bank.
   revalidateTag("league-problems");
   revalidatePath("/problems", "layout");

@@ -254,50 +254,85 @@ input[type="range"]::-moz-range-thumb {
   border-block: 1px solid var(--line);
   background: var(--panel);
 }
-.weekly a {
+.weekly > .wrap {
   display: grid;
-  grid-template-columns: 210px 1fr auto;
-  gap: clamp(24px, 4vw, 64px);
-  align-items: center;
+  grid-template-columns: 1fr 1.25fr;
+}
+.weekly a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   padding-block: 34px;
 }
-.weekly .fig-solid {
+.weekly-league {
+  padding-right: clamp(24px, 4vw, 60px);
+  border-right: 1px solid var(--line);
+}
+.weekly .weekly-problem {
+  padding-left: clamp(24px, 4vw, 60px);
+  padding-right: 220px;
+}
+.weekly-problem .figure {
+  position: absolute;
+  right: 0;
+  top: 34px;
+  width: 180px;
+}
+.weekly-problem .fig-solid {
   fill: var(--gold);
 }
-.weekly .fig-fill {
+.weekly-problem .fig-fill {
   fill: color-mix(in srgb, var(--gold) 26%, transparent);
 }
 .weekly-tag {
-  color: var(--gold);
+  color: var(--mint);
   font-size: 14px;
   font-weight: 550;
+}
+.weekly-problem .weekly-tag {
+  color: var(--gold);
 }
 .weekly strong {
   display: block;
   margin: 2px 0 6px;
-  font-size: clamp(24px, 2.3vw, 34px);
+  font-size: clamp(24px, 2.1vw, 32px);
   font-weight: 600;
   letter-spacing: -0.045em;
   line-height: 1.2;
 }
-.weekly .prose {
+.weekly :is(p, .prose) {
   font-size: 16px;
   line-height: 1.65;
 }
 .weekly .prose > * {
   margin: 0;
 }
+/* Both buttons sit on one line, however long the text above is. */
+.weekly-league > .btn,
 .weekly-go {
-  display: grid;
-  justify-items: end;
-  gap: 16px;
+  margin-top: auto;
+}
+.weekly :is(p, .prose) {
+  margin-bottom: 20px;
+}
+.weekly .prose p {
+  margin-bottom: 0;
+}
+.weekly-go {
+  display: flex;
+  align-items: center;
+  gap: 20px;
 }
 .weekly .level svg {
   color: var(--gold);
 }
-.weekly a:hover .btn {
+.weekly-problem:hover .btn {
   border-color: var(--gold);
   color: var(--gold);
+}
+.weekly-league:hover .btn {
+  background: color-mix(in srgb, var(--mint) 82%, var(--ink));
 }
 
 /* Workbench */
@@ -715,10 +750,12 @@ input[type="range"]::-moz-range-thumb {
 .solve .back {
   margin-bottom: 34px;
 }
+/* The answer box follows the question in the page, so phones and screen readers meet it before the hint. */
 .solve-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
-  gap: clamp(36px, 6vw, 92px);
+  grid-template-rows: auto 1fr;
+  gap: 24px clamp(36px, 6vw, 92px);
   align-items: start;
 }
 .solve h1 {
@@ -752,6 +789,8 @@ input[type="range"]::-moz-range-thumb {
   margin-bottom: 40px;
 }
 .solve-side {
+  grid-column: 2;
+  grid-row: 1 / span 2;
   position: sticky;
   top: calc(var(--header) + 24px);
   background: var(--panel);
@@ -769,8 +808,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .related {
   display: grid;
-  border-top: 1px solid var(--line);
-  padding-top: 20px;
+  margin-top: 34px;
   font-size: 15px;
 }
 .related strong {
@@ -858,6 +896,7 @@ input[type="range"]::-moz-range-thumb {
   }
   .solve-side {
     position: static;
+    grid-area: auto;
   }
   .solve-side > .figure {
     display: none;
@@ -866,15 +905,6 @@ input[type="range"]::-moz-range-thumb {
     border-top: 0;
     margin: 0;
     padding-top: 0;
-  }
-  .weekly a {
-    grid-template-columns: 150px 1fr;
-  }
-  .weekly-go {
-    grid-column: 2;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
   }
 }
 @media (max-width: 850px) {
@@ -935,17 +965,6 @@ input[type="range"]::-moz-range-thumb {
   }
   .atlas-foot .formula {
     display: none;
-  }
-  .weekly a {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    padding-block: 26px;
-  }
-  .weekly .figure {
-    display: none;
-  }
-  .weekly-go {
-    grid-column: 1;
   }
   .instrument {
     margin-inline: calc(var(--gutter) * -0.5);
@@ -1104,4 +1123,38 @@ input[type="range"]::-moz-range-thumb {
 }
 .admin-menu nav a:hover {
   background: var(--line);
+}
+.answer-next {
+  color: var(--mint);
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 960px) {
+  .weekly > .wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .weekly-league {
+    padding-right: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .weekly .weekly-problem {
+    padding-left: 0;
+  }
+}
+@media (max-width: 620px) {
+  .weekly a {
+    padding-block: 26px;
+  }
+  .weekly .weekly-problem {
+    padding-right: 0;
+  }
+  .weekly-problem .figure {
+    display: none;
+  }
+  /* The tabs below list the same steps. */
+  .map-section {
+    display: none;
+  }
 }
