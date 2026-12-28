@@ -23,7 +23,15 @@ export async function authClient() {
     },
   );
 }
-import { areas, canOpen, canPublish, roles } from "@/app/admin/sections";
+import {
+  adminPath,
+  areaName,
+  areas,
+  canOpen,
+  canPublish,
+  roles,
+  type MenuGroup,
+} from "@/app/admin/sections";
 import { z } from "zod";
 export async function member() {
   if (!configured) return null;
@@ -52,12 +60,24 @@ export const codingBoard = cache(
 export async function adminMenu(
   { db, role }: NonNullable<Awaited<ReturnType<typeof member>>>,
   current?: string,
-) {
+): Promise<MenuGroup[]> {
   const coding = current === "coding" || (await codingBoard(db));
-  return Object.entries(areas)
-    .map(([label, keys]) => ({
+  return areas
+    .map(({ label, entries }) => ({
       label,
-      keys: keys.filter((k) => canOpen(role, k) && (k !== "coding" || coding)),
+      links: entries
+        .map((keys) =>
+          keys.filter((k) => canOpen(role, k) && (k !== "coding" || coding)),
+        )
+        .filter((tabs) => tabs.length)
+        .map((tabs) => ({
+          name:
+            tabs.length > 1 && tabs[0] === "resources"
+              ? "Learning"
+              : areaName(tabs[0]),
+          href: adminPath(tabs[0]),
+          tabs,
+        })),
     }))
-    .filter((g) => g.keys.length);
+    .filter((g) => g.links.length);
 }

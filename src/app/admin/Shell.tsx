@@ -3,22 +3,17 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   Bell,
-  BookOpen,
-  Code2,
   CalendarDays,
   ExternalLink,
   FileText,
-  Gauge,
   History,
-  Images,
+  House,
   KeyRound,
   Library,
-  Link2,
   LogOut,
   Menu,
   Moon,
   Radar,
-  Route,
   Settings2,
   Sigma,
   Sun,
@@ -30,21 +25,17 @@ import {
 import Brand from "@/components/Brand";
 import { flipTheme } from "@/components/theme";
 import { signOut } from "./actions";
-import { areaName } from "./sections";
+import { adminPath, areaName, type MenuGroup } from "./sections";
 
 const icons: Record<string, LucideIcon> = {
-  overview: Gauge,
+  overview: House,
   league: Trophy,
-  coding: Code2,
   problems: Sigma,
   sessions: CalendarDays,
-  photos: Images,
   research: FileText,
   radar: Radar,
   announcements: Bell,
   resources: Library,
-  roadmaps: Route,
-  readings: Link2,
   team: Users,
   settings: Settings2,
   activity: History,
@@ -62,22 +53,22 @@ const pages: Record<string, string> = {
   access: "/",
 };
 const about: Record<string, string> = {
-  overview: "What needs attention, what is coming up and what visitors see.",
-  league: "Write weekly rounds, run the final and review results.",
-  coding: "Import Codeforces contests and publish their standings.",
-  problems: "Practice questions with hints, solutions and answers.",
-  sessions: "Workshops, talks and competitions. Times are in IST.",
-  photos: "Galleries attached to a session.",
+  overview: "Drafts stay private until you press Publish.",
+  league: "Weekly question rounds, their results and the players.",
+  coding: "Codeforces contests and their standings.",
+  problems: "The practice questions on the Problems page.",
+  sessions: "Workshops, talks and competitions. All times are in IST.",
+  photos: "Pictures shown on a session’s page.",
   research: "Articles, paper reviews and project write-ups.",
   radar: "Contests, internships and fellowships with deadlines.",
-  announcements: "Notices shown above every public page.",
+  announcements: "A short notice above every page of the site.",
   resources: "Books, courses, papers and notes.",
-  roadmaps: "Steps in each learning track.",
-  readings: "Resources linked to each roadmap step.",
-  team: "Members on the About page, in display order.",
-  settings: "Homepage text, links and navigation.",
-  activity: "Recent changes and deleted entries you can restore.",
-  access: "Who can sign in and what they can do.",
+  roadmaps: "The steps in each learning track.",
+  readings: "Which resource goes with which roadmap step.",
+  team: "The people on the About page.",
+  settings: "Homepage text, contact links and switches.",
+  activity: "Who changed what. Deleted entries can be restored here.",
+  access: "Who can open this admin area and what they can do.",
 };
 export default function Shell({
   groups,
@@ -86,7 +77,7 @@ export default function Shell({
   email,
   children,
 }: {
-  groups: { label: string; keys: string[] }[];
+  groups: MenuGroup[];
   current: string;
   role: string;
   email: string;
@@ -94,6 +85,13 @@ export default function Shell({
 }) {
   const [open, toggle] = useState(false);
   const site = pages[current] ?? "/" + current;
+  // Only people who publish can open the history.
+  const publisher = groups.some((g) =>
+    g.links.some((l) => l.tabs.includes("activity")),
+  );
+  const tabs =
+    groups.flatMap((g) => g.links).find((l) => l.tabs.includes(current))
+      ?.tabs ?? [];
   return (
     <div className="shell" data-open={open || undefined}>
       <a className="skip" href="#main">
@@ -115,18 +113,18 @@ export default function Shell({
         <nav id="sections" aria-label="Coordinator sections">
           {groups.map((g) => (
             <div key={g.label} role="group" aria-label={g.label}>
-              {g.label !== "Today" && <small aria-hidden>{g.label}</small>}
-              {g.keys.map((k) => {
-                const Icon = icons[k] ?? BookOpen;
+              {g.label !== "Home" && <small aria-hidden>{g.label}</small>}
+              {g.links.map((l) => {
+                const Icon = icons[l.tabs[0]] ?? FileText;
                 return (
                   <Link
-                    key={k}
-                    href={k === "overview" ? "/admin" : "/admin/" + k}
-                    aria-current={k === current ? "page" : undefined}
+                    key={l.href}
+                    href={l.href}
+                    aria-current={l.tabs.includes(current) ? "page" : undefined}
                     onClick={() => toggle(false)}
                   >
                     <Icon size={18} aria-hidden />
-                    {areaName(k)}
+                    {l.name}
                   </Link>
                 );
               })}
@@ -148,8 +146,16 @@ export default function Shell({
       <main id="main">
         <div className="shell-head">
           <div>
-            <h1>{areaName(current)}</h1>
-            <p>{about[current]}</p>
+            <h1>
+              {current === "overview"
+                ? "What do you want to do?"
+                : areaName(current)}
+            </h1>
+            <p>
+              {current === "overview" && !publisher
+                ? "Save drafts as you work. An editor publishes them."
+                : about[current]}
+            </p>
           </div>
           <div className="actions">
             <button
@@ -165,6 +171,19 @@ export default function Shell({
             </Link>
           </div>
         </div>
+        {tabs.length > 1 && (
+          <nav className="shell-tabs" aria-label="Related pages">
+            {tabs.map((k) => (
+              <Link
+                key={k}
+                href={adminPath(k)}
+                aria-current={k === current ? "page" : undefined}
+              >
+                {areaName(k)}
+              </Link>
+            ))}
+          </nav>
+        )}
         {children}
       </main>
     </div>

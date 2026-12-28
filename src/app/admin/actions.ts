@@ -2,6 +2,7 @@
 import { member, authClient } from "@/lib/admin";
 import { canOpen, canPublish, writerSections, roles } from "./sections";
 import { settings, tables } from "@/lib/schema";
+import { fieldName } from "./entries";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -10,6 +11,27 @@ import { configured } from "@/lib/catalog";
 export async function signOut() {
   if (configured) await (await authClient()).auth.signOut({ scope: "local" });
   redirect("/admin/login");
+}
+function problem({ path, code, message, ...rest }: z.core.$ZodIssue) {
+  const key = String(path.at(-1) ?? "entry");
+  return (
+    fieldName(key) +
+    (key === "slug"
+      ? " can only use lowercase letters, numbers and hyphens."
+      : key === "code"
+        ? " must look like PROB-037."
+        : code === "too_small"
+          ? " is too short."
+          : code === "too_big"
+            ? " is too long."
+            : code === "invalid_format" &&
+                "format" in rest &&
+                rest.format === "url"
+              ? " needs a full link that starts with https://."
+              : code === "invalid_type"
+                ? " is missing."
+                : ": " + message + ".")
+  );
 }
 export async function save(
   section: string,
@@ -60,9 +82,7 @@ export async function save(
   } else {
     const result = schema.safeParse(values);
     if (!result.success)
-      return result.error.issues
-        .map((i) => i.path.join(".") + " — " + i.message)
-        .join(" • ");
+      return result.error.issues.slice(0, 3).map(problem).join(" ");
     const data: Record<string, unknown> = {
       ...key,
       ...(result.data as object),
@@ -83,8 +103,8 @@ export async function save(
   }
   if (error)
     return error.code === "23505"
-      ? "An entry with this key already exists."
-      : "Couldn’t save changes. Check the fields and permissions.";
+      ? "Another entry already uses this page address or code. Change it and save again."
+      : "Couldn’t save. Check the fields and try again.";
   revalidatePath("/", "layout");
   return "";
 }

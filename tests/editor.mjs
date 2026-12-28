@@ -96,8 +96,12 @@ test(
                 !url.searchParams.has("draft_owner") ||
                 "eq." + r.draft_owner === url.searchParams.get("draft_owner"),
             )
-            .filter(
-              (r) => !url.searchParams.has("deadline_at") || r.deadline_at,
+            .filter((r) =>
+              ["published", "status"].every(
+                (k) =>
+                  !url.searchParams.get(k)?.startsWith("eq.") ||
+                  "eq." + r[k] === url.searchParams.get(k),
+              ),
             ),
         );
       let raw = "";
@@ -211,8 +215,12 @@ test(
       { inserted: 0, skipped_duplicates: 1 },
     );
     await page.goto("/admin");
-    await page.getByRole("heading", { name: /Needs review/ }).waitFor();
-    await page.getByRole("link", { name: /Radar · 1/ }).waitFor();
+    await page
+      .getByRole("heading", { name: "What do you want to do?" })
+      .waitFor();
+    await page
+      .getByRole("link", { name: /1 Radar listing to check/ })
+      .waitFor();
     if (process.env.EDITOR_SCREENSHOTS) {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.screenshot({
@@ -226,6 +234,10 @@ test(
       });
       await page.setViewportSize({ width: 1280, height: 900 });
     }
+    await page
+      .getByRole("navigation", { name: "Coordinator sections" })
+      .getByRole("link", { name: "Quant League" })
+      .click();
     await page.getByRole("link", { name: "Coding board", exact: true }).click();
     assert.equal(await page.getByText(/Register players/).count(), 0);
     for (const [id, title] of [
@@ -403,7 +415,7 @@ test(
     const adminLinks = page.locator("#admin-menu a");
     await page.goto("/about");
     await adminButton.click();
-    assert.equal(await adminLinks.count(), 16);
+    assert.equal(await adminLinks.count(), 12);
     await page.keyboard.press("Escape");
     await adminLinks.first().waitFor({ state: "hidden" });
     await adminButton.press("Enter");
@@ -413,10 +425,14 @@ test(
     await page.goto("/about");
     await adminButton.click();
     assert.deepEqual(await adminLinks.allTextContents(), [
-      "Overview",
+      "Admin home",
       "Research",
     ]);
     // A signed-in student sees the ordinary button.
+    const gate = await admin.newPage({ baseURL: base });
+    await gate.goto("/admin/login?denied=1");
+    await gate.getByText(/Sign-in failed/).waitFor();
+    await gate.close();
     role = null;
     const asked = page.waitForResponse("**/api/admin/menu");
     await page.goto("/about");
@@ -433,9 +449,9 @@ test(
     await visitor.close();
     await page.goto("/admin/access");
     await page.locator('[name="name"]').fill("Test writer");
-    await page.getByLabel("Account email").fill("writer@example.test");
+    await page.getByLabel("Google account email").fill("writer@example.test");
     page.once("dialog", (d) => d.accept());
-    await page.getByRole("button", { name: "Add or update access" }).click();
+    await page.getByRole("button", { name: "Give access" }).click();
     await page.getByText("Access updated.").waitFor();
     assert.equal(accesses[0].role, "contributor");
     await page.goto("/admin/settings");
@@ -444,44 +460,90 @@ test(
     await page.getByRole("button", { name: "Save changes" }).click();
     await page
       .locator("details[open]")
-      .getByText("Saved.", { exact: true })
+      .getByText("Saved. It’s on the site now.")
       .waitFor();
     assert.equal(
       db.site_settings.find((r) => r.key === "social_links").value_json.email,
       "check@example.test",
     );
     await page.goto("/admin/radar");
-    await page.getByRole("button", { name: "Approve" }).click();
-    await page.getByText("Saved.", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Publish", exact: true }).click();
+    await page.getByText("“Local review” is on the site.").waitFor();
     assert.equal(db.radar_items[0].status, "active");
     await page.goto("/admin/sessions");
-    await page.getByRole("button", { name: "New entry" }).click();
+    await page.getByRole("button", { name: "Add a session" }).click();
+    await page.getByText("Students can’t see this until you").waitFor();
     const field = (name) => page.locator('[name="' + name + '"]');
     for (const [k, v] of Object.entries({
-      slug: "test-event",
       title: "Test event",
       semester: "Test",
       summary_md: "Check $x^2$.",
       held_at: "2027-01-10T18:30",
     }))
       await field(k).fill(v);
-    await page.getByRole("button", { name: "Preview" }).click();
+    await page.getByRole("button", { name: /^Preview/ }).click();
     await page.locator(".katex").first().waitFor();
-    await page.getByRole("button", { name: "Save entry" }).click();
-    await page.getByText("Saved.", { exact: true }).waitFor();
+    // A missing field in the closed block opens it instead of failing silently.
+    const extra = page.locator("details.more");
+    await extra.locator("summary").click();
+    await field("slug").fill("");
+    await extra.locator("summary").click();
+    await page.getByRole("button", { name: "Save draft" }).click();
+    await field("slug").waitFor();
+    await field("slug").fill("test-event");
+    // Enter never publishes.
+    await field("title").press("Enter");
+    await page
+      .getByText("“Test event” is saved as a draft. Students can’t see it")
+      .waitFor();
     assert.equal(db.sessions[0].held_at, "2027-01-10T13:00:00.000Z");
     assert.equal(db.sessions[0].published, false);
+    // Publish and withdraw it. The address names the open entry.
+    const openEvent = page.getByRole("button", { name: "Edit Test event" });
+    await openEvent.click();
+    assert.equal(
+      new URL(page.url()).searchParams.get("edit"),
+      db.sessions[0].id,
+    );
+    await page.getByRole("button", { name: "Publish", exact: true }).click();
+    await page.getByText("“Test event” is on the site.").waitFor();
+    assert.equal(db.sessions[0].published, true);
+    assert.equal(
+      await page.getByRole("link", { name: "See it" }).getAttribute("href"),
+      "/sessions/test-event",
+    );
+    await openEvent.click();
+    await page.getByRole("button", { name: "Take off the site" }).click();
+    await page.getByText("“Test event” is off the site.").waitFor();
+    assert.equal(db.sessions[0].published, false);
+    // The whole row opens the entry.
+    await openEvent.and(page.locator(":enabled")).waitFor();
+    const row = await page
+      .locator(".record strong", { hasText: "Test event" })
+      .boundingBox();
+    await page.mouse.click(row.x + 10, row.y + 8);
+    await field("title").waitFor();
+    await page.goBack();
+    await openEvent.waitFor();
     // A new entry suggests its address, and unsaved work survives a stray click.
     const sections = page.getByRole("navigation", {
       name: "Coordinator sections",
     });
-    await page.getByRole("button", { name: "New entry" }).click();
+    await page.getByRole("button", { name: "Add a session" }).click();
+    await extra.locator("summary").click();
     await field("title").fill("Bayes' rule & priors");
     assert.equal(await field("slug").inputValue(), "bayes-rule-priors");
     await field("slug").fill("bayes");
     await field("title").fill("Bayes again");
     assert.equal(await field("slug").inputValue(), "bayes");
     await page.getByText("Unsaved changes").waitFor();
+    // Browsers let a page stop Back only after a real key press or click.
+    await field("venue").press("a");
+    page.once("dialog", (d) => d.dismiss());
+    await page.evaluate(() => history.back());
+    await page.waitForTimeout(400);
+    assert.equal(await field("title").inputValue(), "Bayes again");
+    assert.equal(new URL(page.url()).searchParams.get("new"), "1");
     page.once("dialog", (d) => d.dismiss());
     await sections.getByRole("link", { name: "Radar", exact: true }).click();
     assert.equal(await field("title").inputValue(), "Bayes again");
@@ -494,7 +556,6 @@ test(
     );
     assert.equal(db.sessions.length, 1);
     await page.goto("/admin/photos");
-    await page.getByText("Upload a gallery").click();
     await page.route("**/api/admin/cloudinary-sign", (r) =>
       r.fulfill({
         json: {
@@ -528,7 +589,7 @@ test(
       })),
     );
     await page.locator("form:has(input[multiple]) button").click();
-    await page.getByText("2 saved.", { exact: true }).waitFor();
+    await page.getByText("2 photos added.", { exact: true }).waitFor();
     assert.deepEqual(
       db.session_photos.map((p) => p.display_order),
       [1, 2],
@@ -546,7 +607,6 @@ test(
     );
     await page.goto("/admin/research?new=1");
     for (const [k, v] of Object.entries({
-      slug: "draft",
       title: "New draft",
       authors: "Test writer",
       excerpt: "Example",
@@ -554,19 +614,18 @@ test(
     }))
       await field(k).fill(v);
     assert.equal(await field("published").count(), 0);
-    await field("submit_review").check();
-    await page.getByRole("button", { name: "Save draft" }).click();
-    await page.getByText("Saved.", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Submit for review" }).click();
+    await page.getByText("“New draft” is waiting for an editor.").waitFor();
     assert.equal(db.blog_posts[0].published, false);
     assert.equal(db.blog_posts[0].submitted, true);
     assert.equal(db.blog_posts[0].draft_owner, user.id);
     assert.equal(await page.getByRole("button", { name: "Delete" }).count(), 0);
     role = "editor";
     await page.goto("/admin/research?view=review");
-    await page.getByRole("button", { name: "Review", exact: true }).click();
-    await field("published").check();
-    await page.getByRole("button", { name: "Save entry" }).click();
-    await page.getByText("Saved.", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Review New draft" }).click();
+    await page.getByRole("button", { name: "Return to the writer" }).waitFor();
+    await page.getByRole("button", { name: "Publish", exact: true }).click();
+    await page.getByText("“New draft” is on the site.").waitFor();
     assert.equal(db.blog_posts[0].published, true);
     assert.deepEqual(errors, []);
   },
