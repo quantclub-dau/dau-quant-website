@@ -1,0 +1,25 @@
+name: Review candidates
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 0 * * 1,4"
+permissions:
+  contents: read
+jobs:
+  collect:
+    if: vars.RADAR_SOURCES != '' && vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node scripts/sync-radar.mjs
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          RADAR_SOURCES: ${{ vars.RADAR_SOURCES }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}

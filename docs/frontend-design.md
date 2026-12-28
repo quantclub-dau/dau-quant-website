@@ -1,0 +1,37 @@
+# Quant Club DAU interface
+
+Two sketches considered for the existing route plan
+
+    A  [ticker] [nav]          B  [mark / links / actions]
+       [copy | small tabs]        [headline | plotted field]
+       [four panel grid]          [discipline band]
+                                  [wide experiment / controls]
+
+B gives a new visitor a clear path into learning. It also gives a returning student a full chart to inspect. A depends on active announcements and metrics the club has yet to provide. Preserve the original three verbs, blueprint, stochastic experiment and scope. Replace the rotating copy and generic quadrants with a plotted distribution and a compact index of real destinations.
+
+The club’s interwoven Q sets the colors. Use midnight #080f17, slate #0e1721, chalk #f4f7f9, fog #a9b7c4, bright teal #53e2cc and cyan #66ccec. Light mode restores the emblem’s navy #0b2347 and teal #00857e on warm white. Inter handles display, body and navigation. JetBrains Mono marks chart text and data. A 4px rhythm, a centered 1280px measure and a two-column hero give way to stacked content on phones. Use slim rules, small radii and stroke icons. Reserve shadows for overlays. Changes of state take about 160ms and respect reduced motion. No continuous autoplay.
+
+Use local course materials for a credential-free build. Connected installations read the same public table shapes from Supabase. Hide absent club records. Do not substitute mock data for a failed live connection.
+
+## Return visits
+First task for a returning student is to pick up an exercise. One option was a new dashboard above the homepage hero, pushing the math surface out of view. Chosen composition keeps the figure and places a thin progress line above problem filters with inline bookmarks and solved states. Only the problem page holds the answer input. For coordinators, settings sit in the existing editor column with named fields and a single save action per group.
+
+## Roster photography
+
+The team page uses the original photographs with individual browser clipping paths. The full portrait and circular thumbnail share the same silhouette. A plain blue-grey background keeps the members visible in both themes. The local sources live in `public/team`. A built-in ImageGen extraction trial for Vedant changed facial details, so the site uses no generated faces.
+
+The trial used this prompt.
+
+> Background extraction for website portrait. Image 1 is the edit target. Keep just the actual photographed person, extracting their existing pixels as a clean cutout. Remove the entire backdrop and any poster, type, logos, shapes, branding, scenery and borders. True transparent background. Preserve the EXACT identity, real skin texture, expression, face proportions, hair, eyewear if present, pose, lighting and all clothing exactly as supplied. No retouching, redrawing or beautification, no added elements, no generated body parts. Crop to an upright centered head and shoulders portrait with the full hair and some space above it and the upper chest meeting the bottom edge, 4:5 format.
+
+## Coordinator workflows
+The coordinator’s first question is what needs review today. A metrics grid would put totals above urgent decisions. The selected layout starts with linked review counts and a chronological agenda, with a narrow directory beside it on desktop and a section chooser above it on phones. Use the existing mint ink, dark and light surfaces, hairlines and monospaced dates. Public visitors compare the first assignment in each track before starting. Keep the math hero and tuck real counts into the study guide.
+
+## Quant League
+Students need the current problem first and a way to check scores after solving. A podium sketch put three names above the action and left a hole on an empty week. A second sketch pairs the league title with the scoring curve at 1440px and stacks them at 390px. Use that composition with a round strip and a compact standings ledger. Keep the club type, mint on navy, warm light theme, tabular digits and hairlines. Animate the actual bonus steps and row transitions only when motion is welcome. Never fill an empty leaderboard with sample competitors.
+
+## Visual refinement
+
+For students deciding what to try first, the homepage keeps the interactive surface beside the introduction at 1440px and places it after the two links at 390px. A static strip of subject names occupied the first slot after the introduction. The weekly problem now fills that slot with the title, level and direct link. Admin-edited subjects appear in the study index. The workbench uses text tabs and a rule to leave the charts more room.
+
+The mesh draws along the sampled rows for up to 720 ms. A new set of paths is revealed along the time axis, and depth bars grow from the bid and ask columns. Motion finishes once and respects reduced motion. The podium retains place colours without decorative background waves.

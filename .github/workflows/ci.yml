@@ -1,0 +1,61 @@
+name: Site checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: site-checks-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:data
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:editor
+        env:
+          PLAYWRIGHT_CHANNEL: chromium
+      - run: npm test
+        env:
+          PLAYWRIGHT_CHANNEL: chromium
+  deploy:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_VERCEL_CI == 'true'
+    environment: club-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm install --global vercel@59.23.2
+      - name: Deploy the tested revision to the existing club project
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$VERCEL_TOKEN" && test -n "$VERCEL_ORG_ID" && test -n "$VERCEL_PROJECT_ID"
+          vercel deploy --prod --yes --non-interactive --token "$VERCEL_TOKEN"
+      - name: Check the live database connection
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: curl --proto '=https' --fail --silent --show-error --max-time 30 --retry 2 "$SITE_URL/api/health" | jq -e '.ok == true'

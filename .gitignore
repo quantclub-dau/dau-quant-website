@@ -5,13 +5,18 @@ node_modules/
 
 # Next.js / Build outputs
 .next/
+.next-editor-*/
 out/
 build/
 dist/
 
 # Environment variables
 .env
-.env*.local
+.env.*
+!.env.example
+.vercel/
+supabase/.temp/
+supabase/.branches/
 
 # Logs & Debug
 npm-debug.log*
@@ -29,3 +34,6 @@ Thumbs.db
 playwright-report/
 test-results/
 coverage/
+.playwright-mcp/
+*.tsbuildinfo
+next-env.d.ts

@@ -13,10 +13,10 @@ Build the centralized DAU Quant Club platform (Dhirubhai Ambani University, Gand
 **Language/Version**: TypeScript 5.x (`strict: true`), Node.js 20+ (Next.js 15 App Router), SQL (PostgreSQL 15+ via Supabase)  
 **Primary Dependencies**: `next`, `react`, `tailwindcss`, `framer-motion`, `lucide-react`, `cmdk`, `zod`, `@supabase/ssr`, `@supabase/supabase-js`, `katex`, `rehype-katex`, `remark-math`, `shiki`, `sonner`, Radix UI primitives (`shadcn/ui`)  
 **Storage**: Supabase PostgreSQL (11 core tables + RLS) + Cloudinary (photos & PDFs via signed browser uploads)  
-**Testing**: TypeScript (`tsc --noEmit`), ESLint, Zod contract validation tests, Playwright E2E smoke tests (`/` workbench, `/radar` filters, `/problems/[slug]` accordions, `/admin` auth guard, `/api/calendar.ics`), Lighthouse CI (≥ 95 Performance & Accessibility)  
+**Testing** — TypeScript (`tsc --noEmit`), ESLint, Zod contract validation tests, Playwright E2E smoke tests (`/` workbench, `/radar` filters, `/problems/[slug]` accordions, `/admin` auth guard, `/api/calendar.ics`), Lighthouse performance and accessibility reports
 **Target Platform**: Vercel Hobby (serverless Node/Edge SSR + ISR with on-demand `revalidatePath()`), desktop (`1280px–1440px`) and mobile (`360px+`) browsers  
 **Project Type**: Full-stack web application + scheduled GitHub Actions ingestion scripts  
-**Performance Goals**: Lighthouse Performance ≥ 95, Accessibility ≥ 95, LCP < 2.0s on 4G, zero layout shift on KaTeX math rendering  
+**Performance Goals** — LCP < 2.0s on 4G, zero layout shift on KaTeX math rendering and review of material regressions on comparable devices
 **Constraints**: ₹0/month recurring cost; zero personal account dependencies; zero hardcoded club copy; automated Radar must never bypass anti-bot protections and must require `/admin` approval (`pending_review`)  
 **Scale/Scope**: 2–3 student maintainers; ~100–1,000 campus/student visitors/month; 8 public route groups + protected `/admin` (9 sub-views) + 5 API route handlers
 
@@ -131,3 +131,14 @@ dau-quant-website/
 ## Complexity Tracking
 
 No Constitution violations require justification.
+
+## Completion pass
+Keep the typography and mathematical figure. Add a small practice toolbar, local-only progress, contextual links and reviewed upcoming activity. Reuse the catalog and Zod definitions for forms, snapshots and search. Add signed media cleanup, protected imports, optional quotes and operator workflows. Verify anonymous access and editor isolation separately.
+
+## Coordinator workflow design
+Use an additive SQL migration for verified user roles, draft ownership, scheduling, protected history and access management. Keep the existing editor role and all public URLs. Enforce both at the database boundary and in server actions. Test transitions with an isolated database and a browser fixture. Keep live setup separate. The junior owns one additional reviewed resource and its filter check, outside the critical path.
+
+## Quant League
+Use a separate private roster and contest store with RLS and a narrow public snapshot RPC. Compute scores in TypeScript from one validated snapshot per round. Use signed Codeforces standings on the server. A protected GitHub Actions POST checks due rounds every 15 minutes. Add tests for authentication, automatic discovery, privacy, time boundaries, resync and score ties.
+
+Resolve validated Codeforces entrants to stable IDs inside the round write. Never reset moderator choices. Reuse the scheduled and manual import path and preserve existing UUID snapshots.

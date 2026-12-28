@@ -1,0 +1,34 @@
+name: Encrypted weekly database export
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "13 2 * * 0"
+permissions:
+  contents: read
+jobs:
+  backup:
+    if: github.ref == 'refs/heads/main' && vars.ENABLE_DB_BACKUP == 'true'
+    environment: club-backups
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - name: Export public schema and encrypt in transit to disk
+        shell: bash
+        env:
+          PGHOST: ${{ secrets.BACKUP_PGHOST }}
+          PGUSER: ${{ secrets.BACKUP_PGUSER }}
+          PGPASSWORD: ${{ secrets.BACKUP_PGPASSWORD }}
+          BACKUP_PUBLIC_KEY: ${{ secrets.BACKUP_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$PGHOST" && test -n "$PGUSER" && test -n "$PGPASSWORD"
+          printf '%s' "$BACKUP_PUBLIC_KEY" > "$RUNNER_TEMP/recipient.asc"
+          docker run --rm -e PGHOST -e PGUSER -e PGPASSWORD -e PGDATABASE=postgres -e PGSSLMODE=require -e PGCONNECT_TIMEOUT=15 postgres:18 \
+            pg_dump --no-password --schema=public --enable-row-security --inserts --no-owner --format=custom |
+            gpg --batch --encrypt --recipient-file "$RUNNER_TEMP/recipient.asc" --output club.dump.gpg
+          test -s club.dump.gpg
+      - uses: actions/upload-artifact@v6
+        with:
+          name: encrypted-club-${{ github.run_id }}
+          path: club.dump.gpg
+          retention-days: 28

@@ -1,0 +1,205 @@
+import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import catalog from "../../src/data/catalog.json";
+
+test("The site and admin use the transparent Quant Club DAU symbol", async ({
+  page,
+  request,
+}) => {
+  const icons = { dark: "/quant-q-dark.png", light: "/quant-q.png" };
+  expect((await request.get("/icon.svg")).url()).toMatch(/\/quant-q\.png$/);
+  for (const logo of Object.values(icons)) {
+    expect(await (await request.get(logo)).body()).toEqual(
+      readFileSync("public" + logo),
+    );
+  }
+  for (const path of ["/", "/admin/login"]) {
+    await page.goto(path);
+    const brands = page.locator("a.brand");
+    await expect(brands).toHaveCount(path === "/" ? 2 : 1);
+    for (const brand of await brands.all()) {
+      await expect(brand).toHaveAccessibleName("Quant Club DAU");
+    }
+    for (const [theme, logo] of Object.entries(icons)) {
+      await expect(
+        page.locator(`link[rel="icon"][href="${logo}"]`),
+      ).toHaveAttribute("media", `(prefers-color-scheme: ${theme})`);
+      await page.evaluate((theme) => {
+        document.documentElement.dataset.theme = theme;
+      }, theme);
+      for (const brand of await brands.all()) {
+        const mark = brand.locator(".brand-mark");
+        await expect(mark).toBeVisible();
+        await expect(mark).toHaveCSS(
+          "background-image",
+          `url("${new URL(logo, page.url())}")`,
+        );
+      }
+    }
+  }
+});
+
+test("Official contacts, team order and portrait navigation", async ({
+  page,
+}) => {
+  await page.goto("/about");
+  const rows = page.locator(".roster-row button");
+  await expect(rows).toHaveCount(7);
+  await expect(page.locator(".member-name")).toHaveText([
+    "Vedant Shah",
+    "Harshraj",
+    "Om Patel",
+    "Madhav Thesiya",
+    "Shane Christian",
+    "Atharva Dave",
+    "Jalay Patel",
+  ]);
+  await rows.first().click();
+  const modal = page.getByRole("dialog", { name: "Team portraits" });
+  await expect(modal).toBeVisible();
+  for (const t of catalog.team_members) {
+    await expect(modal.getByRole("img")).toHaveAttribute(
+      "alt",
+      t.name + " · " + t.role_title + " · Quant Club DAU",
+    );
+    const photo = modal.getByRole("img");
+    await photo.evaluate((e: HTMLImageElement) => e.decode());
+    await expect(photo).toHaveAttribute("src", t.avatar_url);
+    await expect(modal.locator(".member-portrait")).toHaveCSS(
+      "overflow",
+      "hidden",
+    );
+    await expect(photo).toHaveCSS("clip-path", /^url\(/);
+    await page.keyboard.press("ArrowRight");
+  }
+  await page.keyboard.press("Escape");
+  await expect(modal).toBeHidden();
+  for (const url of Object.values(catalog.settings.social_links))
+    await expect(
+      page.locator('#join a[href*="' + url + '"]').first(),
+    ).toBeVisible();
+});
+test("Practice persists and accepts equivalent fractions", async ({ page }) => {
+  await page.goto("/problems/urn");
+  await page.getByLabel("Your answer").fill("4/6");
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(page.getByText("Correct!")).toBeVisible();
+  await page.getByText("Save for later").click();
+  await page.getByText("Mark solved").click();
+  await page.goto("/problems");
+  await expect(page.getByText("1 of 30 solved")).toBeVisible();
+  await page.getByLabel("Practice progress").selectOption("saved");
+  await page.reload();
+  await expect(page.locator(".listing")).toHaveCount(1);
+  await page.locator(".listing a").click();
+  await expect(page.getByText("Solved", { exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+test("Mobile touch portrait viewer", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({
+    baseURL,
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 320, height: 680 },
+  });
+  const page = await context.newPage();
+  await page.goto("/about");
+  await page.getByRole("button", { name: /Shane Christian/ }).tap();
+  const viewer = page.getByRole("dialog", { name: "Team portraits" });
+  await expect(
+    viewer.getByText("Shane Christian", { exact: true }),
+  ).toBeVisible();
+  await viewer.getByRole("button", { name: "Next member" }).tap();
+  await expect(viewer.getByText("Atharva Dave", { exact: true })).toBeVisible();
+  await expect(
+    viewer.getByRole("img", { name: /Atharva Dave/ }),
+  ).toHaveAttribute("src", "/team/atharva.jpg");
+  await viewer.getByRole("button", { name: "Close portrait" }).tap();
+  await expect(viewer).toBeHidden();
+  await page.getByLabel("Open navigation").tap();
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: "League" })
+    .tap();
+  await page.getByRole("link", { name: "Monthly", exact: true }).tap();
+  await expect(page.getByText("No monthly results yet.")).toBeVisible();
+  await context.close();
+});
+test("Sitemap, content, access guards and fallback", async ({ request }) => {
+  for (const path of ["/api/cron/ingest-radar", "/api/admin/cloudinary-delete"])
+    expect((await request.post(path)).status()).toBe(401);
+  expect(await (await request.get("/api/market-quotes")).json()).toEqual({
+    quotes: [],
+    fallback: true,
+  });
+  const map = await (await request.get("/sitemap.xml")).text();
+  expect(map).not.toContain("/admin");
+  expect((await request.get("/opengraph-image")).ok()).toBe(true);
+  for (const p of [...catalog.problems, ...catalog.blog_posts]) {
+    const url = ("code" in p ? "/problems/" : "/research/") + p.slug;
+    expect(map).toContain(url);
+    const res = await request.get(url);
+    expect(res.ok(), url).toBe(true);
+    expect(await res.text(), url).not.toContain('class="katex-error"');
+  }
+});
+
+test("Compare tracks and read a highlighted Python example", async ({
+  page,
+}) => {
+  await page.goto("/roadmaps");
+  const research = page.locator(
+    '.track-comparison a[href*="track=researcher"]',
+  );
+  if (process.env.CLUB_SCREENSHOTS) {
+    for (const width of [390, 768, 1280, 1440]) {
+      await page.setViewportSize({ width, height: width === 390 ? 1200 : 900 });
+      await page.evaluate(() => document.fonts.ready);
+      await page.locator(".track-comparison").screenshot({
+        path: "docs/screenshots/tracks-" + width + ".jpg",
+      });
+    }
+  }
+  await research.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/track=researcher#track$/);
+  await expect(page.locator("#track")).toBeInViewport();
+  await page.goto("/research/records");
+  const snippet = page.locator("pre.shiki");
+  await expect(snippet).toContainText("import");
+  await expect(snippet.locator(".line").first()).toHaveCSS("display", "inline");
+  await expect(snippet.locator("span[style]").first()).toBeVisible();
+  if (process.env.CLUB_SCREENSHOTS) {
+    await snippet.screenshot({ path: "docs/screenshots/article-code.jpg" });
+    await page.getByLabel("Switch color theme").click();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await snippet.screenshot({
+      path: "docs/screenshots/article-code-phone.jpg",
+    });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(390);
+  }
+});
+
+test("Quant League navigation, automatic entry and period deep links", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.getByLabel("Search site").fill("leaderboard");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/league$/);
+  await expect(page.getByText("Register your handle")).toHaveCount(0);
+  await expect(
+    page.getByText(/results appear here automatically/),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Overall", exact: true }).click();
+  await page.waitForURL("**/league?view=overall");
+  await page.reload();
+  await expect(
+    page.getByRole("link", { name: "Overall", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+});

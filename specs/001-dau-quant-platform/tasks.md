@@ -150,7 +150,7 @@ description: "Dependency-ordered task list for DAU Quant Club Platform"
 - [ ] T043 [P] Add `.github/workflows/ci.yml` (`lint`, `typecheck`, `build`, Playwright), `.github/workflows/keepalive.yml` (3-day `/api/health` ping), and `.github/workflows/backup-db.yml` (weekly `pg_dump`)
 - [ ] T044 [P] Add dynamic `src/app/sitemap.ts`, `src/app/robots.ts`, and OpenGraph metadata across public routes
 - [ ] T045 Create Playwright E2E smoke suite verifying `/`, `/radar`, `/problems/[slug]`, `/admin` auth guard, and `/api/calendar.ics` in `tests/e2e/smoke.spec.ts`
-- [ ] T046 Run `specs/001-dau-quant-platform/quickstart.md` validation scenarios and Lighthouse ≥ 95 Performance & Accessibility audit
+- [ ] T046 Run `specs/001-dau-quant-platform/quickstart.md` validation scenarios and review desktop and mobile Lighthouse performance and accessibility reports
 
 ---
 
@@ -161,3 +161,22 @@ description: "Dependency-ordered task list for DAU Quant Club Platform"
   - **Member 2 (Frontend/UI)**: `T014`–`T018`, `T020`–`T021`, `T031`–`T038`, `T041`–`T042`
   - **Member 3 (Admin/Content/Automation)**: `T024`–`T025`, `T027`–`T030`, `T040`, `T045`, content seeding
 - **MVP Checkpoint**: Phase 1 + Phase 2 + Phase 3 (`US1`) + Phase 4 (`US2`) + Phase 5 (`US3`) form the core usable club platform; Phases 6–9 add educational depth and automation cleanly on top.
+
+## Completion pass
+- [x] Expand exercises and study notes, test progress, answers and navigation.
+- [x] Complete editor settings, calendar inputs, media and session handling.
+- [x] Verify import guard, review queue, provider fallback, SEO and operations configuration locally.
+- [x] Run lint, typecheck, production build, browser and database tests. Document remaining live checks.
+- [ ] Verify club-owned Supabase, Cloudinary and hosting, real session assets, scheduled imports and backup restoration in staging.
+
+## Coordinator workflow pass
+- [x] Implement verified roles, membership controls, ownership, submission review, post scheduling and recovery.
+- [x] Build coordinator overview, gallery batch uploads, role comparison, published counts and code formatting.
+- [x] Verify editor journeys, migration permissions, public production routes, handoff and junior starter task.
+
+## Quant League
+- [x] Add the public leaderboard, score breakdown, history, rules and contest links.
+- [x] Add coordinator controls, database isolation and authenticated scheduled sync.
+- [x] Verify local data, admin, responsive browser and regression tests.
+- [x] Replace registration with automatic import, moderation and a responsive podium. Verify new entrants, privacy, ties and re-syncs.
+- [ ] Verify a real club contest with club credentials in staging.

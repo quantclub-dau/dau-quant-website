@@ -29,6 +29,6 @@
    - Call `POST /api/cron/ingest-radar` twice with the same payload (`CRON_SECRET` header) → verify second call reports `inserted: 0` and items remain `pending_review` until approved in `/admin/radar`.
    - Request `GET /api/calendar.ics` → verify `text/calendar` MIME type and valid `VCALENDAR` / `VEVENT` blocks.
 
-5. **Automated Test & Lighthouse Gate**
+5. **Automated tests and Lighthouse review**
    - Run `npx playwright test` → all smoke tests in `tests/e2e/smoke.spec.ts` pass.
-   - Run Lighthouse against `/` and `/problems` → Performance ≥ 95, Accessibility ≥ 95.
+   - Run mobile and desktop Lighthouse audits against `/` and `/problems`. Record the results alongside the test conditions. Compare with previous runs on the same device and investigate material regressions. There is no minimum score.

@@ -1,0 +1,16 @@
+.env*
+.next/
+.next-editor-*/
+out/
+test-results/
+playwright-report/
+.playwright-mcp/
+coverage/
+docs/
+.agents/
+.specify/
+.github/
+specs/
+*.tsbuildinfo
+supabase/.temp/
+supabase/.branches/
