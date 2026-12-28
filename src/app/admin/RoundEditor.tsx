@@ -362,7 +362,10 @@ export default function RoundEditor({
   const [named, name] = useState(!!initial.id);
   const [dirty, touch] = useState(false);
   const [error, fail] = useState("");
-  const [busy, start] = useTransition();
+  const [pending, start] = useTransition();
+  // Stays locked after a save until the list replaces this form.
+  const [finished, finish] = useState(false);
+  const busy = pending || finished;
   const [now] = useState(() => Date.now());
   const heading = useRef<HTMLHeadingElement>(null);
   useUnsaved(dirty);
@@ -483,6 +486,7 @@ export default function RoundEditor({
       }));
       if (r.error) return fail(r.error);
       touch(false);
+      finish(true);
       const title = "“" + row.title + "”";
       const state = phase(row, Date.now());
       onClose(

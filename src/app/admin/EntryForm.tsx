@@ -87,7 +87,9 @@ export default function EntryForm({
     [uploading, upload] = useState(false),
     [rendered, render] = useState<{ key: string; node: React.ReactNode }>(),
     [pictures, picture] = useState<Record<string, string>>({});
-  const busy = pending || uploading;
+  // Stays locked after a save until the list replaces this form.
+  const [finished, finish] = useState(false);
+  const busy = pending || uploading || finished;
   const heading = useRef<HTMLHeadingElement>(null);
   const typing = useRef<ReturnType<typeof setTimeout>>(undefined);
   useUnsaved(dirty);
@@ -220,6 +222,7 @@ export default function EntryForm({
               done.text += " The old file is still in Cloudinary.";
           }
         touch(false);
+        finish(true);
         onClose(done);
       } catch {
         fail("Couldn’t save. Check your connection and try again.");

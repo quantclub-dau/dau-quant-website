@@ -62,9 +62,11 @@ export default function Editor({
         onClose={(d) => {
           tell(d);
           fail("");
+          // One navigation closes the form and brings the saved list. Closing first and
+          // refreshing after let the two race, and the list sometimes stayed old.
+          if (d) return start(() => router.push(path));
           go();
           window.scrollTo({ top: 0, behavior: "instant" });
-          if (d) refresh();
         }}
       />
     );
@@ -140,7 +142,9 @@ export default function Editor({
               go("?new=1");
             }}
           >
-            {section === "research" ? "Write an article" : "Add a " + one}
+            {section === "research"
+              ? "Write an article"
+              : "Add " + (/^a/.test(one) ? "an " : "a ") + one}
           </button>
         )}
       </div>

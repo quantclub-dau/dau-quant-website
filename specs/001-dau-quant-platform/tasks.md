@@ -187,6 +187,12 @@ description: "Dependency-ordered task list for DAU Quant Club Platform"
 - [x] Run browser, accessibility, editor and data tests in both themes from 320px to 1440px.
 - [ ] Check coordinator sign-in and one real edit on the deployed preview.
 
+## Coordinator area for occasional users
+- [x] Shorten the menu, keep related pages as tabs and start from tasks.
+- [x] Show visibility in words and put Publish beside Save in every form.
+- [x] Rebuild the round editor with a checklist, closed questions and option rows.
+- [x] Cover publishing, withdrawing, Back and row clicks in the editor suite.
+
 ## Weekly League
 - [x] Add the League tables, functions and role tests.
 - [x] Add student sign-in, the round workspace, season paths, standings and solutions.

@@ -86,9 +86,10 @@ export default function Rounds({ data }: { data: LeagueAdminData }) {
           onClose={(d) => {
             tell(d);
             fail("");
+            // One navigation closes the form and brings the saved rounds.
+            if (d) return start(() => router.push(path));
             go();
             window.scrollTo({ top: 0, behavior: "instant" });
-            if (d) refresh();
           }}
         />
       </>

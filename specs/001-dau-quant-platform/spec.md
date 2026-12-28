@@ -174,7 +174,16 @@ A visitor can check numerical responses, save problems and mark progress locally
 ## Coordinator workflows and beginner contribution
 On public pages, a signed-in coordinator sees an Admin menu in the top bar in place of Get involved. It lists only the sections their role can open. Visitors and students see Get involved, which leads to League sign-in.
 
-An authenticated lead sees attention items first, with pending Radar, draft submissions, upcoming sessions and scheduled articles. A super admin can manage the allowlist without granting access to themself. Editors and conveners publish content. A contributor can draft articles and a core member can also draft problems, resources and sessions. They can submit only their own work for review. Editors can return submissions to the author. Keep review authors private. Log changes and allow recovery of deleted content. Support multi-file gallery uploads. Public readers see published counts, a branching track map and highlighted code. Collect visitor metrics only if explicitly enabled on the host.
+The coordinator home asks what the person wants to do and links straight to each common task. Below it come entries that are not on the site yet, the state of the League and what is coming up. Submissions and pending Radar listings come first.
+
+- **CO-001**: Every list and form says in words whether students can see an entry.
+- **CO-002**: Publishing and withdrawing are named buttons beside Save. The Enter key never publishes.
+- **CO-003**: After each action, a message says what happened and links to the public page when there is one.
+- **CO-004**: Rarely needed fields sit in a closed block that opens when one of them needs attention.
+- **CO-005**: The page address names the open entry. Leaving with unsaved changes asks first.
+- **CO-006**: The round editor lists what is missing before a round can be published.
+
+A super admin can manage the allowlist without granting access to themself. Editors and conveners publish content. A contributor can draft articles and a core member can also draft problems, resources and sessions. They can submit only their own work for review. Editors can return submissions to the author. Keep review authors private. Log changes and allow recovery of deleted content. Support multi-file gallery uploads. Public readers see published counts, a branching track map and highlighted code. Collect visitor metrics only if explicitly enabled on the host.
 
 ## Weekly League
 A DAU student signs in with a verified `@dau.ac.in` account, chooses a public name and answers the weekly questions. Visitors see round titles, standings and closed rounds without signing in.

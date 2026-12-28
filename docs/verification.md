@@ -91,3 +91,11 @@ Sign-in is tested with a local stand-in for Supabase Auth. The hosted database, 
 The final run passed lint, type checking, the production build, 26 data tests, the League and editor suites, and 19 browser tests. First-load JavaScript is about 111 kB on the League page and 115 kB on a round.
 
 Repeated runs of the name form exposed a stall that a single run usually missed. The route had a `loading.tsx`, and React sometimes never displayed the refreshed page behind it. Without that file, 90 of 90 repeated runs finished. Keep it out until the framework is upgraded and the repeat test passes again.
+
+## Coordinator area rebuild
+
+The editor suite publishes and withdraws a session, clicks a whole row, presses Back with unsaved work and fixes a field inside a closed block. Every coordinator page was loaded at 320, 390, 768 and 1024 pixels without sideways scrolling. All of this used local fixtures, not the hosted database.
+
+Closing a form with `pushState` and then calling `router.refresh()` left the old list on screen in 10 of 209 repeated saves. One `router.push` to the list replaced both steps, and 285 of 285 saves then showed the new entry. Keep it as one navigation.
+
+About one coordinator page load in a hundred logs React error 418 under heavy parallel load. The previous release does the same, so it did not start here. React redraws the page and recovers. The cause is still unknown.
