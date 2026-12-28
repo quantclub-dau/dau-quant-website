@@ -35,7 +35,10 @@ export default function Nav({
     ...links.map(([slug, title]) => ({
       title,
       href: "/" + slug,
-      subtitle: slug === "league" ? "Quant League · Leaderboard" : "",
+      subtitle:
+        slug === "league"
+          ? "Quant League, weekly questions and leaderboard"
+          : "",
       type: "Page",
     })),
     ...items,

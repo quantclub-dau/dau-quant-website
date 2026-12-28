@@ -6,6 +6,7 @@ const paths = [
   "/problems/first-six",
   "/roadmaps",
   "/league",
+  "/league/drill",
   "/resources",
   "/sessions",
   "/research",
@@ -120,6 +121,7 @@ test("Internal links, API responses and admin boundary", async ({
     "/admin/settings",
     "/admin/research",
     "/admin/league",
+    "/admin/coding",
   ]) {
     const response = await request.get(p, { maxRedirects: 0 });
     expect(response.headers().location).toBe("/admin/login");

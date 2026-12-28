@@ -127,11 +127,11 @@ export async function manageLeague(action: string, form: FormData) {
       default:
         return { error: "Unknown action." };
     }
-    revalidatePath("/admin/league");
-    revalidatePath("/league");
+    revalidatePath("/admin/coding");
+    revalidatePath("/league/coding");
     return { message };
   } catch (e) {
-    if (action === "sync") revalidatePath("/admin/league");
+    if (action === "sync") revalidatePath("/admin/coding");
     return {
       error:
         e instanceof z.ZodError

@@ -9,6 +9,7 @@ const names = {
   social_links: "Contact and social links",
   navigation: "Navigation",
   workbench: "Workbench",
+  league: "Quant League",
   telemetry: "Market data",
   marquee_items: "Subjects",
 };
@@ -31,6 +32,7 @@ const labels: Record<string, string> = {
   kicker: "University label",
   headline_prefix: "First line",
   headline_highlight: "Highlighted line",
+  show_coding_board: "Show the Codeforces coding board to visitors",
   show_market_quotes: "Show delayed market data when a provider is connected",
 };
 export default function Settings({
@@ -65,7 +67,7 @@ export default function Settings({
                       fields
                         .map((f) => [
                           f,
-                          f === "show_market_quotes"
+                          f.startsWith("show_")
                             ? form.has(f)
                             : f === "sigma_default"
                               ? Number(form.get(f))

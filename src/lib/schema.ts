@@ -42,6 +42,7 @@ export const settings = {
     sigma_default: z.number().positive().max(5),
   }),
   telemetry: z.object({ show_market_quotes: z.boolean() }),
+  league: z.object({ show_coding_board: z.boolean() }),
   social_links: z.object({
     instagram_url: url.optional(),
     join_url: url.optional(),

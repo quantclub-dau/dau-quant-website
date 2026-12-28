@@ -21,5 +21,6 @@ Execute this checklist **every April** before graduating leads step down.
 
 ## Quant League handover
 
+- [ ] Pass the private question files and the list of question setters to the next team. Agree who checks each round before it opens.
 - [ ] Transfer access to the club Codeforces group and its contest management account. Rotate server keys, verify a draft sync and retire old keys.
 - [ ] Check the latest [scheduled sync](quant-league.md), update season labels, review hidden handles and verify the Codeforces group link.

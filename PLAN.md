@@ -56,8 +56,9 @@
 8. **Admin Dashboard (`/admin`):** Protected by Supabase Auth (Google OAuth / Magic Link) + `admin_users` allowlist. Full CRUD + Cloudinary signed uploader (photos & PDFs) + **Pending Review Queue** for automated Radar discoveries.
 
 ### 2.2 V2 & Explicitly Excluded Features
-- **V2 (Post-Launch):** Client-side 60-second **Mental Math & EV Speed Drill** widget, **Monday Weekly Digest** Discord/WhatsApp bot, **Member Project Showcase**.
-- **Future (Year 2+):** Optional `@daiict.ac.in` / `@dau.ac.in` student accounts for tracking solved problems; inter-college campus competition leaderboard.
+- **Added in December 2026:** The weekly Quant League for `@dau.ac.in` accounts and a two-minute mental maths drill. See [the League guide](docs/quant-league.md).
+- **V2 (Post-Launch):** **Monday Weekly Digest** Discord/WhatsApp bot, **Member Project Showcase**.
+- **Future (Year 2+):** Optional `@daiict.ac.in` / `@dau.ac.in` progress tracking for student accounts; inter-college campus competition leaderboard.
 - **Avoid:** Custom Python/C++ code execution judge, custom backtester/paper-trading engine, custom forums (use Discord/WhatsApp).
 
 ---

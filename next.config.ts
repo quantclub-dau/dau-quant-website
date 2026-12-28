@@ -4,6 +4,13 @@ const config: NextConfig = {
   async redirects() {
     return [
       { source: "/icon.svg", destination: "/quant-q.png", permanent: true },
+      // Codeforces standings lived at /league first. Keep every shared link working.
+      ...["week", "month", "view"].map((key) => ({
+        source: "/league",
+        has: [{ type: "query" as const, key }],
+        destination: "/league/coding",
+        permanent: false,
+      })),
     ];
   },
   images: {

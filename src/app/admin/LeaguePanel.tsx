@@ -140,7 +140,7 @@ function Contest({
             CF {r.cf_id} ↗
           </a>
           {r.published && (
-            <Link className="accent" href={"/league?week=" + r.cf_id}>
+            <Link className="accent" href={"/league/coding?week=" + r.cf_id}>
               View standings ↗
             </Link>
           )}

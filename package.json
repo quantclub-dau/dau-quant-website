@@ -8,8 +8,9 @@
     "start": "next start",
     "lint": "eslint src tests",
     "typecheck": "tsc --noEmit",
-    "test:data": "node --test tests/database.mjs tests/feeds.mjs tests/league.mjs",
+    "test:data": "node --test tests/database.mjs tests/feeds.mjs tests/league.mjs tests/quant.mjs tests/standings.mjs",
     "test:editor": "node --test tests/editor.mjs",
+    "test:league": "node --test tests/league-site.mjs",
     "test": "playwright test"
   },
   "dependencies": {

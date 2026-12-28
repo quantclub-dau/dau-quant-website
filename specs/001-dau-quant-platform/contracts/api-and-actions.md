@@ -53,3 +53,18 @@ Every Server Action MUST:
 3. Execute mutation via Supabase server client (enforced by RLS).
 4. Call `revalidatePath()` on impacted public and admin paths.
 5. Return `{ ok: true, data }` or `{ ok: false, error: string }` (compatible with `sonner` toast feedback).
+
+## Weekly League
+Rejected requests return `{ "error": "..." }` with a message for the person. A caller without the required role gets database error `42501`.
+
+| Function | Caller | Result |
+| --- | --- | --- |
+| `quant_home()` | Anyone | Published rounds, public names, and scores for closed rounds |
+| `quant_round(round_slug)` | Anyone | Questions once the round has closed, or once the signed-in student has opened it |
+| `quant_me()` | Signed in | Eligibility, public name, own rounds and own confidence record |
+| `quant_join(public_name)` | Eligible | Creates or renames the player |
+| `quant_enter(round_slug, room_code)` | Eligible | Opens a round. A final needs its code |
+| `quant_submit(question, given, sure)` | Entered | Marks one attempt and returns the points earned |
+| `quant_admin()`, `quant_save(doc)`, `quant_remove(target)`, `quant_moderate(target, public_name, conceal)`, `quant_report(target)` | Publishing coordinator | Manage rounds and players, and review attempts |
+
+`GET /league/callback` completes student sign-in and signs out any account that is not eligible.

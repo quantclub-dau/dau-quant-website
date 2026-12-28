@@ -1,24 +1,11 @@
 // Local-only integration harness. Both HTTP servers bind exclusively to ephemeral loopback ports.
 import { createServer } from "node:http";
-import { once } from "node:events";
-import { spawn } from "node:child_process";
-import {
-  readFileSync,
-  cpSync,
-  mkdtempSync,
-  realpathSync,
-  rmSync,
-} from "node:fs";
-import { join, basename, dirname } from "node:path";
+import { readFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { listen, sessionCookie, startSite } from "./fixture-site.mjs";
 
-async function listen(server) {
-  server.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  return "http://127.0.0.1:" + server.address().port;
-}
 test(
   "Editor forms, previews, review and protected import against a local Supabase fixture",
   { timeout: 360000 },
@@ -42,7 +29,10 @@ test(
       problems: [],
       resources: [],
       session_photos: [],
-      site_settings: Object.entries(settings).map(([key, value_json]) => ({
+      site_settings: Object.entries({
+        ...settings,
+        league: { show_coding_board: true },
+      }).map(([key, value_json]) => ({
         key,
         value_json,
       })),
@@ -168,67 +158,11 @@ test(
     });
     const endpoint = await listen(upstream);
     t.after(() => upstream.close());
-    const probe = createServer();
-    const base = await listen(probe);
-    await new Promise((resolve) => probe.close(resolve));
-    // Next can regenerate a prefetched public page after an editor save.
-    // Give that process its own ISR files so fixtures never reach the real build.
-    const root = realpathSync(process.cwd());
-    const stage = mkdtempSync(join(root, ".next-editor-"));
-    let server;
-    t.after(async () => {
-      if (server?.exitCode === null && !server.signalCode) {
-        const exited = once(server, "exit");
-        server.kill();
-        await exited;
-      }
-      const target = realpathSync(stage);
-      assert.equal(dirname(target), root);
-      assert.match(basename(target), /^\.next-editor-[a-zA-Z0-9]+$/);
-      rmSync(target, { recursive: true, maxRetries: 4, retryDelay: 250 });
+    const base = await startSite((f) => t.after(f), endpoint, {
+      CF_API_KEY: "fixture",
+      CF_API_SECRET: "fixture",
+      CRON_SECRET: token,
     });
-    cpSync(".next", join(stage, ".next"), {
-      recursive: true,
-      filter: (src) =>
-        !["cache", "diagnostics", "types", "trace"].includes(basename(src)),
-    });
-    cpSync("public", join(stage, "public"), { recursive: true });
-    server = spawn(
-      process.execPath,
-      [
-        "--require",
-        "./tests/league-fixture.cjs",
-        "node_modules/next/dist/bin/next",
-        "start",
-        stage,
-        "--hostname",
-        "127.0.0.1",
-        "--port",
-        new URL(base).port,
-      ],
-      {
-        stdio: "inherit",
-        env: {
-          ...process.env,
-          NEXT_PUBLIC_SUPABASE_URL: endpoint,
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: "fixture",
-          CF_API_KEY: "fixture",
-          CF_API_SECRET: "fixture",
-          SUPABASE_SERVICE_ROLE_KEY: "fixture",
-          CRON_SECRET: token,
-          CLOUDINARY_API_SECRET: "",
-          MARKET_QUOTES_URL: "",
-        },
-      },
-    );
-    let ready = false;
-    for (let i = 0; i < 360 && !ready; i++) {
-      await new Promise((r) => setTimeout(r, 250));
-      try {
-        ready = (await fetch(base + "/api/health")).ok;
-      } catch {}
-    }
-    assert.ok(ready, "Fixture server failed to start");
     const admin = await chromium.launch({
       channel: process.env.PLAYWRIGHT_CHANNEL || "chrome",
     });
@@ -241,22 +175,7 @@ test(
     page.setDefaultTimeout(60000);
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    const session = {
-      access_token: "fixture",
-      refresh_token: "fixture",
-      expires_at: Math.floor(Date.now() / 1000) + 3600,
-      token_type: "bearer",
-      user,
-    };
-    await page.context().addCookies([
-      {
-        name: "sb-127-auth-token",
-        value:
-          "base64-" +
-          Buffer.from(JSON.stringify(session)).toString("base64url"),
-        url: base,
-      },
-    ]);
+    await page.context().addCookies([sessionCookie(base, user)]);
     const submit = (items) =>
       fetch(base + "/api/cron/ingest-radar", {
         method: "POST",
@@ -302,13 +221,13 @@ test(
       });
       await page.setViewportSize({ width: 1280, height: 900 });
     }
-    await page.getByRole("link", { name: "Quant League", exact: true }).click();
+    await page.getByRole("link", { name: "Coding board", exact: true }).click();
     assert.equal(await page.getByText(/Register players/).count(), 0);
     for (const [id, title] of [
       [123456, "A random walk"],
       [123457, "Expected waiting time"],
     ]) {
-      await page.goto("/admin/league");
+      await page.goto("/admin/coding");
       const section = page
         .locator("details")
         .filter({ has: page.locator("input[name=url]") })
@@ -369,7 +288,7 @@ test(
         path: "docs/screenshots/league-admin-test.jpg",
         fullPage: true,
       });
-    await page.goto("/league?week=123456");
+    await page.goto("/league/coding?week=123456");
     await page.locator(".ql-lead").getByText("Test Player A").waitFor();
     assert.equal(await page.locator(".ql-player").count(), 4);
     assert.equal(
@@ -455,7 +374,7 @@ test(
       viewport: { width: 390, height: 844 },
       reducedMotion: "reduce",
     });
-    await touch.goto("/league?week=123456");
+    await touch.goto("/league/coding?week=123456");
     await touch
       .getByRole("button", { name: "Show history for TestAlpha" })
       .tap();

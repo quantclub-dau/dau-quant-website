@@ -165,7 +165,7 @@ A scheduled background workflow periodically gathers public competition and inte
 ## Assumptions
 
 - Initial club team consists of 2–3 student maintainers working under a single official club email account.
-- Public students browse content without logging in; authentication is required only for `/admin` maintainers (student accounts for progress tracking are deferred to a future phase).
+- Public students browse content without logging in. Authentication is required for `/admin` maintainers and for answering weekly League questions. Accounts for tracking practice progress remain deferred.
 - Automated Radar ingestion targets only public ATS endpoints, open-source community feeds, and RSS feeds that permit automated reading; Indian platforms without public APIs (such as Unstop) are curated manually via `/admin` or GitHub Issue intake forms.
 
 ## Completion pass
@@ -174,7 +174,24 @@ A visitor can check numerical responses, save problems and mark progress locally
 ## Coordinator workflows and beginner contribution
 An authenticated lead sees attention items first, with pending Radar, draft submissions, upcoming sessions and scheduled articles. A super admin can manage the allowlist without granting access to themself. Editors and conveners publish content. A contributor can draft articles and a core member can also draft problems, resources and sessions. They can submit only their own work for review. Editors can return submissions to the author. Keep review authors private. Log changes and allow recovery of deleted content. Support multi-file gallery uploads. Public readers see published counts, a branching track map and highlighted code. Collect visitor metrics only if explicitly enabled on the host.
 
-## Quant League
+## Weekly League
+A DAU student signs in with a verified `@dau.ac.in` account, chooses a public name and answers three questions a week worth 20, 30 and 50 points. Visitors see round titles, standings and closed rounds without signing in.
+
+- **LG-001**: Only verified `@dau.ac.in` accounts and coordinators can enter. Coordinators who can read answers are never ranked.
+- **LG-002**: The database decides eligibility, opening and closing times, attempts and marks. No answer, solution or unopened question reaches a browser early.
+- **LG-003**: Numbers allow three attempts at 100, 80 and 60 percent. Several correct options allow two. One correct option allows one.
+- **LG-004**: A number question can give each student different values, fixed for that student.
+- **LG-005**: A season counts each player's best three quarters of the weekly rounds. Equal totals share a place. Speed never affects a place.
+- **LG-006**: A supervised final with a room code decides the champion. Season points break a tie.
+- **LG-007**: University emails and student IDs appear only to publishing coordinators.
+- **LG-008**: Confidence is optional, visible only to the student and never changes points.
+- **LG-009**: Coordinators draft, import, preview, publish and correct rounds, and review attempts. A correction regrades every attempt.
+- **LG-010**: The site works before the League migration is applied and shows an empty League.
+- **LG-011**: The two-minute drill gives everyone the same daily set. It stores scores on the device and never affects the League.
+
+## Coding board
+The Codeforces standings live at `/league/coding` and stay separate from the weekly League. They are hidden by default so students see one League. A publishing coordinator can show them from Settings. While hidden, the address and older `/league` links open the weekly League.
+
 A student can find the weekly Codeforces contest, appear automatically after competing as an official solo entrant, inspect weekly, monthly and overall standings, filter by season, and examine solve history, streaks, winners and released editorials without creating a site account. Each IST week has one individual ICPC problem. Count official contestants only. Award 100 per solve plus 10, 7 or 5 to the first three eligible places. Share tied places. Exclude practice, virtual, team and manager entries.
 Only publishing coordinators can manage registration, import a contest link, group rounds by season, preview results, publish, edit, withdraw, release solutions and trigger sync. Scheduled refresh must respect frozen standings, validate responses and retain the previous snapshot on failure.
 
