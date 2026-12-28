@@ -180,3 +180,9 @@ description: "Dependency-ordered task list for DAU Quant Club Platform"
 - [x] Verify local data, admin, responsive browser and regression tests.
 - [x] Replace registration with automatic import, moderation and a responsive podium. Verify new entrants, privacy, ties and re-syncs.
 - [ ] Verify a real club contest with club credentials in staging.
+
+## Interface refresh
+- [x] Add topic figures, the branching roadmap, the interactive surface, theory comparison and the problem workspace.
+- [x] Rebuild the coordinator area with grouped navigation, status filters, live previews and unsaved-change warnings.
+- [x] Run browser, accessibility, editor and data tests in both themes from 320px to 1440px.
+- [ ] Check coordinator sign-in and one real edit on the deployed preview.

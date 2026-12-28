@@ -39,7 +39,6 @@ export function Access({ people, email }: { people: Person[]; email: string }) {
   }
   return (
     <section>
-      <h2>Coordinator access</h2>
       <p>
         Use the email on the person’s verified Supabase account. Adding it here
         does not send an invitation.
@@ -68,7 +67,7 @@ export function Access({ people, email }: { people: Person[]; email: string }) {
           );
         }}
       >
-        <fieldset disabled={busy} className="grid gap-4 mb-6">
+        <fieldset disabled={busy} className="person-form">
           <label>
             Name
             <input name="name" required maxLength={120} />
@@ -96,19 +95,33 @@ export function Access({ people, email }: { people: Person[]; email: string }) {
       {people.map((p) => (
         <div className="ledger-row" key={p.email}>
           <div>
-            <strong>
-              {p.full_name} · {readable(p.role)}
-            </strong>
+            <strong>{p.full_name}</strong>
             <small>{p.email}</small>
           </div>
-          {p.email.toLowerCase() !== email.toLowerCase() && (
-            <button
-              className="btn small"
-              disabled={busy}
-              onClick={() => change(p.full_name, p.email, "revoke")}
-            >
-              Revoke
-            </button>
+          {p.email.toLowerCase() === email.toLowerCase() ? (
+            <span className="badge">{readable(p.role)}, you</span>
+          ) : (
+            <div className="actions">
+              <select
+                aria-label={"Role for " + p.full_name}
+                value={p.role}
+                disabled={busy}
+                onChange={(e) => change(p.full_name, p.email, e.target.value)}
+              >
+                {roles.map((r) => (
+                  <option key={r} value={r}>
+                    {readable(r)}
+                  </option>
+                ))}
+              </select>
+              <button
+                className="btn small danger"
+                disabled={busy}
+                onClick={() => change(p.full_name, p.email, "revoke")}
+              >
+                Revoke
+              </button>
+            </div>
           )}
         </div>
       ))}

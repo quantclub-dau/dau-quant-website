@@ -12,9 +12,7 @@ export default async function About() {
   } = await catalog();
   return (
     <>
-      <Title eyebrow="Dhirubhai Ambani University" title="Quant Club DAU">
-        Gandhinagar, Gujarat, India
-      </Title>
+      <Title title="Quant Club DAU">Gandhinagar, Gujarat, India</Title>
       <div className="wrap">
         <section className="split about">
           <h2>What we study</h2>

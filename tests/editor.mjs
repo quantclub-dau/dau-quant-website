@@ -503,6 +503,28 @@ test(
     await page.getByText("Saved.", { exact: true }).waitFor();
     assert.equal(db.sessions[0].held_at, "2027-01-10T13:00:00.000Z");
     assert.equal(db.sessions[0].published, false);
+    // A new entry suggests its address, and unsaved work survives a stray click.
+    const sections = page.getByRole("navigation", {
+      name: "Coordinator sections",
+    });
+    await page.getByRole("button", { name: "New entry" }).click();
+    await field("title").fill("Bayes' rule & priors");
+    assert.equal(await field("slug").inputValue(), "bayes-rule-priors");
+    await field("slug").fill("bayes");
+    await field("title").fill("Bayes again");
+    assert.equal(await field("slug").inputValue(), "bayes");
+    await page.getByText("Unsaved changes").waitFor();
+    page.once("dialog", (d) => d.dismiss());
+    await sections.getByRole("link", { name: "Radar", exact: true }).click();
+    assert.equal(await field("title").inputValue(), "Bayes again");
+    page.once("dialog", (d) => d.accept());
+    await sections.getByRole("link", { name: "Radar", exact: true }).click();
+    await page.getByRole("heading", { name: "Radar", level: 1 }).waitFor();
+    assert.equal(
+      await sections.locator('[aria-current="page"]').innerText(),
+      "Radar",
+    );
+    assert.equal(db.sessions.length, 1);
     await page.goto("/admin/photos");
     await page.getByText("Upload a gallery").click();
     await page.route("**/api/admin/cloudinary-sign", (r) =>

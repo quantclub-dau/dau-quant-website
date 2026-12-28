@@ -249,13 +249,7 @@ export default function LeaguePanel({
   const seasons = [...new Set(rounds.map((r) => r.season))];
   return (
     <section className="league-admin">
-      <div className="line">
-        <h2>Quant League</h2>
-        <Link className="accent" href="/league">
-          Public view ↗
-        </Link>
-      </div>
-      <p className="mt-4">
+      <p>
         Import a round once. Each sync updates results and picks up new
         contestants directly from Codeforces.
       </p>
@@ -392,7 +386,7 @@ export default function LeaguePanel({
           </Form>
         </div>
       </details>
-      <h3 className="mt-10 mb-4">Rounds · {rounds.length}</h3>
+      <h2 className="mt-10 mb-4">Rounds · {rounds.length}</h2>
       {rounds.length ? (
         rounds.map((r) => (
           <Contest

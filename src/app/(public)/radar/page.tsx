@@ -21,7 +21,7 @@ export default async function Radar({
   );
   return (
     <>
-      <Title eyebrow="Opportunities" title="Quant radar">
+      <Title title="Quant radar">
         Find competitions, internships and fellowships. Check eligibility and
         registration on the organizer’s site.
       </Title>

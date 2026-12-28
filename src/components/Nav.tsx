@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { SearchHit } from "@/lib/schema";
 import Brand from "./Brand";
+import { flipTheme } from "./theme";
 
 export default function Nav({
   items,
@@ -75,14 +76,6 @@ export default function Nav({
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
   }, [open]);
-  function theme() {
-    const next =
-      document.documentElement.dataset.theme === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem("dau-theme", next);
-    } catch {}
-  }
   return (
     <header
       onBlur={(e) => {
@@ -121,7 +114,7 @@ export default function Nav({
           <button
             className="icon"
             aria-label="Switch color theme"
-            onClick={theme}
+            onClick={flipTheme}
           >
             <Sun className="sun" />
             <Moon className="moon" />

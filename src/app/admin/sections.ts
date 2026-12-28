@@ -12,6 +12,16 @@ export const sections = {
   settings: "site_settings",
 } as const;
 export type Section = keyof typeof sections;
+// The order and grouping of the editor menu.
+export const areas: Record<string, string[]> = {
+  Today: ["overview"],
+  Compete: ["league", "problems"],
+  Publish: ["sessions", "photos", "research", "radar", "announcements"],
+  Learn: ["resources", "roadmaps", "readings"],
+  Club: ["team", "settings", "activity", "access"],
+};
+export const areaName = (key: string) =>
+  key === "league" ? "Quant League" : key.replace(/^./, (c) => c.toUpperCase());
 export function isSection(k: string): k is Section {
   return Object.hasOwn(sections, k);
 }

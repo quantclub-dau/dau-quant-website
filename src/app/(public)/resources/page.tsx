@@ -11,7 +11,7 @@ export default async function Page({
   const [c, initial] = await Promise.all([catalog(), searchParams]);
   return (
     <>
-      <Title eyebrow="Study" title="Resource library">
+      <Title title="Resource library">
         Explore courses, books and notes on probability, programming and
         quantitative finance.
       </Title>

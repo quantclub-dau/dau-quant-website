@@ -69,3 +69,13 @@ The earlier empty-league build scored 99 desktop and 87 mobile for performance, 
 
 An initial concurrent test exposed a shared Next.js page cache between test services. The editor server now owns a temporary copy of the compiled app. A comparison before and after the integration run confirmed that the public build homepage stayed unchanged. Period filters operate on the browser snapshot. Switching four times and going back generated zero additional standings requests in Playwright. Editorial requests recheck publication on the server.
 The final league run passed lint, type checking, production build, six data tests, the editor integration suite and all 15 browser tests including automated accessibility checks on 12 routes.
+
+## Interface refresh
+
+Captures from the refreshed local build show the [desktop homepage](screenshots/refresh-home-desktop.jpg), [phone homepage in light mode](screenshots/refresh-home-phone.jpg), [problem list](screenshots/refresh-problems.jpg) and [coordinator editor](screenshots/refresh-editor.jpg). The editor capture uses test identities. Earlier captures in this file show the previous interface.
+
+Lint, type checking, the production build, six data tests, the editor integration test and all 19 browser tests pass. The browser tests cover 12 public routes at five widths and automated WCAG A and AA checks. New tests cover turning the surface, comparing the simulation with the theory, choosing a topic, page address suggestions and unsaved changes. First-load JavaScript is 114 kB on the homepage and 148 kB in the coordinator area.
+
+With a processor slowed four times in a phone viewport, the homepage painted its largest element after 0.5 to 2.1 seconds over three local runs. The slowest was the first run in a new browser. No network delay was simulated and Lighthouse was not run.
+
+These checks did not use the hosted database, a real sign-in or a deployed preview.
