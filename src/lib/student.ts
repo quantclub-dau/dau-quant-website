@@ -37,14 +37,16 @@ export const empty: Home = {
 };
 // Null means the League could not be read. An installation without the League
 // migration simply has no rounds yet.
-export const leagueHome = cache(async (): Promise<Home | null> => {
-  const blank = { ...empty, now: new Date().toISOString() };
-  if (!configured) return blank;
-  try {
-    const { data, error } = await publicClient().rpc("quant_home");
-    if (error) return error.code === "PGRST202" ? blank : null;
-    return homeSchema.parse(data);
-  } catch {
-    return null;
-  }
-});
+export const leagueHome = cache(
+  async (): Promise<(Home & { waiting?: boolean }) | null> => {
+    const blank = { ...empty, now: new Date().toISOString(), waiting: true };
+    if (!configured) return blank;
+    try {
+      const { data, error } = await publicClient().rpc("quant_home");
+      if (error) return error.code === "PGRST202" ? blank : null;
+      return homeSchema.parse(data);
+    } catch {
+      return null;
+    }
+  },
+);

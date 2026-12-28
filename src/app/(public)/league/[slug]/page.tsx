@@ -27,6 +27,8 @@ export default async function Round({ params }: Props) {
     "quant_round",
     { round_slug: slug },
   );
+  // An installation without the League migration has no rounds.
+  if (error?.code === "PGRST202") notFound();
   if (error) throw Error("Unable to load this round");
   if (!data) notFound();
   const round = roundSchema.parse(data);

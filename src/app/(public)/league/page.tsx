@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { catalog, configured } from "@/lib/catalog";
+import { catalog } from "@/lib/catalog";
 import { ist } from "@/lib/league-scores";
 import { award, phase, roundTable, seasonTable } from "@/lib/quant";
 import { sums, today } from "@/lib/drill";
@@ -174,12 +174,14 @@ export default async function League({
                 <p>
                   {me?.name
                     ? "You’re in. Your name is saved for the first round."
-                    : "Sign in now to choose your name, then practise while you wait."}
+                    : home.waiting
+                      ? "Warm up with a practice problem or the two-minute drill."
+                      : "Sign in now to choose your name, then practise while you wait."}
                 </p>
               </>
             )}
             {!me?.eligible ? (
-              configured ? (
+              !home.waiting ? (
                 <SignIn next={live?.slug} />
               ) : (
                 <Link className="btn" href="/problems">
