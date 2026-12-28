@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { codingBoard, member } from "@/lib/admin";
+import { adminMenu, member } from "@/lib/admin";
 import defaults from "@/data/catalog.json";
 import Settings from "../Settings";
 import LeagueAdmin from "../LeagueAdmin";
@@ -7,7 +7,6 @@ import Rounds from "../Rounds";
 import { adminSchema } from "@/lib/quant-admin";
 import { readable, settings, tables } from "@/lib/schema";
 import {
-  areas,
   sections,
   isSection,
   canOpen,
@@ -30,21 +29,10 @@ export default async function Dashboard({
   if (!account) redirect("/admin/login");
   const [{ path = [] }, query] = await Promise.all([params, searchParams]);
   const name = path[0] ?? "overview";
-  const groups = Object.entries(areas)
-    .map(([label, keys]) => ({
-      label,
-      keys: keys.filter((k) => canOpen(account.role, k)),
-    }))
-    .filter((g) => g.keys.length);
-  if (!groups.some((g) => g.keys.includes(name)) || path.length > 1) notFound();
-  // The coding board keeps its address but leaves the menu while visitors can't see it.
-  const coding = name === "coding" || (await codingBoard(account.db));
+  if (!canOpen(account.role, name) || path.length > 1) notFound();
   return (
     <Shell
-      groups={groups.map((g) => ({
-        ...g,
-        keys: g.keys.filter((k) => k !== "coding" || coding),
-      }))}
+      groups={await adminMenu(account, name)}
       current={name}
       role={readable(account.role)}
       email={account.user.email!}

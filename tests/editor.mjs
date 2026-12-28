@@ -397,6 +397,40 @@ test(
       0,
     );
     assert.equal((await page.request.get("/league/any-round")).status(), 404);
+    // Coordinators reach every section they may open from the public top bar.
+    const bar = page.locator("header .tools");
+    const adminButton = bar.getByRole("button", { name: "Admin" });
+    const adminLinks = page.locator("#admin-menu a");
+    await page.goto("/about");
+    await adminButton.click();
+    assert.equal(await adminLinks.count(), 16);
+    await page.keyboard.press("Escape");
+    await adminLinks.first().waitFor({ state: "hidden" });
+    await adminButton.press("Enter");
+    await page.locator("#admin-menu").getByText("Quant League").click();
+    await page.waitForURL("**/admin/league");
+    role = "contributor";
+    await page.goto("/about");
+    await adminButton.click();
+    assert.deepEqual(await adminLinks.allTextContents(), [
+      "Overview",
+      "Research",
+    ]);
+    // A signed-in student sees the ordinary button.
+    role = null;
+    const asked = page.waitForResponse("**/api/admin/menu");
+    await page.goto("/about");
+    assert.deepEqual(await (await asked).json(), { groups: [] });
+    await bar.getByRole("link", { name: "Get involved" }).waitFor();
+    assert.equal(await adminButton.count(), 0);
+    role = "super_admin";
+    // A visitor's browser never asks.
+    const visitor = await admin.newPage({ baseURL: base });
+    const calls = [];
+    visitor.on("request", (r) => calls.push(new URL(r.url()).pathname));
+    await visitor.goto("/about", { waitUntil: "networkidle" });
+    assert.ok(!calls.includes("/api/admin/menu"));
+    await visitor.close();
     await page.goto("/admin/access");
     await page.locator('[name="name"]').fill("Test writer");
     await page.getByLabel("Account email").fill("writer@example.test");

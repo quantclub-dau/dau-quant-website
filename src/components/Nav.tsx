@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { SearchHit } from "@/lib/schema";
 import Brand from "./Brand";
+import { AdminMenu, useAdminMenu } from "./AdminMenu";
 import { flipTheme } from "./theme";
 
 export default function Nav({
@@ -26,6 +27,7 @@ export default function Nav({
 }) {
   const links = Object.entries(labels);
   const path = usePathname();
+  const admin = useAdminMenu();
   const [open, setOpen] = useState(false),
     [query, setQuery] = useState("");
   const box = useRef<HTMLDialogElement>(null),
@@ -101,9 +103,15 @@ export default function Nav({
               </Link>
             );
           })}
-          <a className="mobile" href={join || "/about#join"} onClick={close}>
-            {join ? "Join club" : "Get involved"} ↗
-          </a>
+          {admin.length > 0 ? (
+            <Link className="mobile" href="/admin" onClick={close}>
+              Admin
+            </Link>
+          ) : (
+            <a className="mobile" href={join || "/about#join"} onClick={close}>
+              {join ? "Join club" : "Get involved"} ↗
+            </a>
+          )}
         </nav>
         <div className="tools">
           <button
@@ -122,14 +130,18 @@ export default function Nav({
             <Sun className="sun" />
             <Moon className="moon" />
           </button>
-          <a
-            className="btn small primary"
-            href={join || "/about#join"}
-            onClick={close}
-          >
-            {join ? "Join club" : "Get involved"}
-            <ArrowUpRight />
-          </a>
+          {admin.length > 0 ? (
+            <AdminMenu groups={admin} />
+          ) : (
+            <a
+              className="btn small primary"
+              href={join || "/about#join"}
+              onClick={close}
+            >
+              {join ? "Join club" : "Get involved"}
+              <ArrowUpRight />
+            </a>
+          )}
           <button
             ref={menu}
             className="icon mobile"

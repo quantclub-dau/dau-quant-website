@@ -33,20 +33,9 @@ export default async function About() {
                 <a className="btn primary" href={s.join_url}>
                   Join club ↗
                 </a>
-              ) : s.email ? (
-                <a
-                  className="btn primary"
-                  href={
-                    "mailto:" +
-                    s.email +
-                    "?subject=Joining%20Quant%20Club%20DAU"
-                  }
-                >
-                  Email to join ↗
-                </a>
               ) : (
-                <Link className="btn primary" href="/problems">
-                  Try a problem <ArrowRight />
+                <Link className="btn primary" href="/league">
+                  Join the Quant League <ArrowRight />
                 </Link>
               )}
               <Link className="btn" href="/sessions">
@@ -63,13 +52,14 @@ export default async function About() {
                 </a>
               )}
             </div>
-            <div className="mt-5">
-              {s.email && (
+            {s.email && (
+              <p className="mt-5">
+                Questions?{" "}
                 <a className="accent" href={"mailto:" + s.email}>
                   {s.email}
                 </a>
-              )}
-            </div>
+              </p>
+            )}
           </div>
         </section>
       </div>
