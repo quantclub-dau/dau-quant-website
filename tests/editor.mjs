@@ -51,6 +51,11 @@ test(
       if (path === "/rest/v1/rpc/list_club_access") return send(accesses);
       if (path === "/rest/v1/rpc/is_club_admin") return send(true);
       if (path === "/rest/v1/rpc/reserve_league_call") return send(true);
+      // This database has not had the weekly League migration yet.
+      if (path.startsWith("/rest/v1/rpc/quant_")) {
+        res.statusCode = 404;
+        return send({ code: "PGRST202", message: "Function not found" });
+      }
       if (path === "/rest/v1/rpc/league_snapshot")
         return send(
           db.league_rounds
@@ -382,6 +387,16 @@ test(
     await touch.getByRole("link", { name: "Monthly", exact: true }).tap();
     await touch.getByText(/Joint winners/).waitFor();
     await touch.close();
+    // The site stays usable before the weekly League migration is applied.
+    await page.goto("/admin/league");
+    await page.getByText(/0005_native_league\.sql/).waitFor();
+    await page.goto("/league");
+    await page.getByRole("link", { name: "Try a practice problem" }).waitFor();
+    assert.equal(
+      await page.getByRole("button", { name: /Sign in/ }).count(),
+      0,
+    );
+    assert.equal((await page.request.get("/league/any-round")).status(), 404);
     await page.goto("/admin/access");
     await page.locator('[name="name"]').fill("Test writer");
     await page.getByLabel("Account email").fill("writer@example.test");
