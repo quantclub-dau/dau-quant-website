@@ -14,7 +14,13 @@ const mono = localFont({
 import { site } from "@/lib/site";
 export const metadata = {
   metadataBase: site,
-  icons: { icon: "/quant-club.jpg", apple: "/quant-club.jpg" },
+  icons: {
+    icon: [
+      { url: "/quant-q.png", media: "(prefers-color-scheme: light)" },
+      { url: "/quant-q-dark.png", media: "(prefers-color-scheme: dark)" },
+    ],
+    apple: "/quant-q.png",
+  },
   title: {
     default: "Quant Club DAU · Dhirubhai Ambani University",
     template: "%s · Quant Club DAU",

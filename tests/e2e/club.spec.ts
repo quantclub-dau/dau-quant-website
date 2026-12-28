@@ -2,22 +2,39 @@ import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import catalog from "../../src/data/catalog.json";
 
-test("The site and admin use the original Quant Club DAU logo", async ({
+test("The site and admin use the transparent Quant Club DAU symbol", async ({
   page,
   request,
 }) => {
-  const logo = "/quant-club.jpg";
-  const file = readFileSync("public/quant-club.jpg");
-  expect(await (await request.get(logo)).body()).toEqual(file);
-  expect(await (await request.get("/icon.svg")).body()).toEqual(file);
+  const icons = { dark: "/quant-q-dark.png", light: "/quant-q.png" };
+  expect((await request.get("/icon.svg")).url()).toMatch(/\/quant-q\.png$/);
+  for (const logo of Object.values(icons)) {
+    expect(await (await request.get(logo)).body()).toEqual(
+      readFileSync("public" + logo),
+    );
+  }
   for (const path of ["/", "/admin/login"]) {
     await page.goto(path);
-    await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", logo);
     const brands = page.locator("a.brand");
     await expect(brands).toHaveCount(path === "/" ? 2 : 1);
     for (const brand of await brands.all()) {
       await expect(brand).toHaveAccessibleName("Quant Club DAU");
-      await expect(brand.locator("img")).toHaveAttribute("src", logo);
+    }
+    for (const [theme, logo] of Object.entries(icons)) {
+      await expect(
+        page.locator(`link[rel="icon"][href="${logo}"]`),
+      ).toHaveAttribute("media", `(prefers-color-scheme: ${theme})`);
+      await page.evaluate((theme) => {
+        document.documentElement.dataset.theme = theme;
+      }, theme);
+      for (const brand of await brands.all()) {
+        const mark = brand.locator(".brand-mark");
+        await expect(mark).toBeVisible();
+        await expect(mark).toHaveCSS(
+          "background-image",
+          `url("${new URL(logo, page.url())}")`,
+        );
+      }
     }
   }
 });

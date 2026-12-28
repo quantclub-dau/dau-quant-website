@@ -3,7 +3,7 @@ const config: NextConfig = {
   devIndicators: false,
   async redirects() {
     return [
-      { source: "/icon.svg", destination: "/quant-club.jpg", permanent: true },
+      { source: "/icon.svg", destination: "/quant-q.png", permanent: true },
     ];
   },
   images: {

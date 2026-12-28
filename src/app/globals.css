@@ -244,9 +244,14 @@ header {
   gap: 11px;
   white-space: nowrap;
 }
-.brand img {
+.brand-mark {
   flex: none;
-  border-radius: 6px;
+  width: 48px;
+  aspect-ratio: 1;
+  background: center / contain no-repeat url("/quant-q-dark.png");
+}
+:root[data-theme="light"] .brand-mark {
+  background-image: url("/quant-q.png");
 }
 nav {
   gap: clamp(17px, 2vw, 34px);
@@ -686,9 +691,8 @@ footer {
     gap: 7px;
     font-size: 17px;
   }
-  .brand img {
-    width: 42px;
-    height: 42px;
+  .brand-mark {
+    width: 40px;
   }
   .intro h1 {
     font-size: 13.55vw;

@@ -5,7 +5,7 @@ export const alt = "Quant Club DAU · Dhirubhai Ambani University";
 export const size = { width: 1200, height: 630 };
 export default async function Image() {
   const logo = await readFile(
-    path.join(process.cwd(), "public/quant-club.jpg"),
+    path.join(process.cwd(), "public/quant-q-dark.png"),
   );
   return new ImageResponse(
     <div
@@ -28,7 +28,7 @@ export default async function Image() {
           alt=""
           width="100"
           height="100"
-          src={"data:image/jpeg;base64," + logo.toString("base64")}
+          src={"data:image/png;base64," + logo.toString("base64")}
         />
         Quant Club DAU
       </div>
