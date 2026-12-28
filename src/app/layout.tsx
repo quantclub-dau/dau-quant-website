@@ -15,6 +15,8 @@ const mono = localFont({
 import { site } from "@/lib/site";
 export const metadata = {
   metadataBase: site,
+  // Public proof of ownership for Google Search Console. Keep it, or access lapses.
+  verification: { google: "bMwh5nkEDgLcGGsff93H_K-6qUJ2eogsE2f4HMEaLvw" },
   icons: {
     icon: [
       { url: "/quant-q.png", media: "(prefers-color-scheme: light)" },
