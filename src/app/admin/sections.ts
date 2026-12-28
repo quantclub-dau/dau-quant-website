@@ -15,13 +15,17 @@ export type Section = keyof typeof sections;
 // The order and grouping of the editor menu.
 export const areas: Record<string, string[]> = {
   Today: ["overview"],
-  Compete: ["league", "problems"],
+  Compete: ["league", "coding", "problems"],
   Publish: ["sessions", "photos", "research", "radar", "announcements"],
   Learn: ["resources", "roadmaps", "readings"],
   Club: ["team", "settings", "activity", "access"],
 };
 export const areaName = (key: string) =>
-  key === "league" ? "Quant League" : key.replace(/^./, (c) => c.toUpperCase());
+  key === "league"
+    ? "Quant League"
+    : key === "coding"
+      ? "Coding board"
+      : key.replace(/^./, (c) => c.toUpperCase());
 export function isSection(k: string): k is Section {
   return Object.hasOwn(sections, k);
 }
@@ -45,7 +49,7 @@ export function canOpen(role: Role, key: string) {
   if (key === "access") return role === "super_admin";
   if (key === "overview") return true;
   if (canPublish(role))
-    return isSection(key) || key === "activity" || key === "league";
+    return isSection(key) || ["activity", "league", "coding"].includes(key);
   return (
     key === "research" ||
     (role === "core_member" && writerSections.some((k) => k === key))

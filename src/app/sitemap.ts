@@ -12,6 +12,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/sessions",
     "/radar",
     "/league",
+    ...(c.settings.league.show_coding_board ? ["/league/coding"] : []),
+    "/league/drill",
     "/resources",
     "/roadmaps",
     ...c.sessions.map((s) => "/sessions/" + s.slug),

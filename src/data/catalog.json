@@ -37,6 +37,9 @@
     "telemetry": {
       "show_market_quotes": false
     },
+    "league": {
+      "show_coding_board": false
+    },
     "workbench": {
       "default_tab": "stoch",
       "sigma_default": 1

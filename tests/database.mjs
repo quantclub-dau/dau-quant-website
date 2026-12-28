@@ -7,7 +7,7 @@ test("Migrations, repeatable seed and publication boundaries", async () => {
   const db = new PGlite();
   try {
     await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;
-create schema auth;grant usage on schema auth to authenticated;create table auth.users(id uuid,email text,email_confirmed_at timestamptz);
+create schema auth;grant usage on schema auth to authenticated;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz);
 create function auth.uid() returns uuid language sql as $$select current_setting('test.uid',true)::uuid$$;
 create function auth.jwt() returns jsonb language sql as $$select jsonb_build_object('email',current_setting('test.email',true))$$;`);
     for (const migration of readdirSync("supabase/migrations").sort())

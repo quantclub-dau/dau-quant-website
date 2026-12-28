@@ -5,7 +5,7 @@ export async function GET(req: Request) {
     results: [
       {
         title: "Quant League",
-        subtitle: "Weekly, monthly and overall leaderboard",
+        subtitle: "Weekly questions and season leaderboard",
         href: "/league",
         type: "page",
       },

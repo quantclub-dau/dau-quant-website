@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { configured } from "./catalog";
@@ -36,3 +37,13 @@ export async function clubAdmin() {
   const account = await member();
   return account && canPublish(account.role) ? account.db : null;
 }
+// Reads one switch directly, so a mistake elsewhere in the content cannot lock the editor.
+export const codingBoard = cache(
+  async (db: Awaited<ReturnType<typeof authClient>>) => {
+    const { data } = await db.from("site_settings").select("key,value_json");
+    return (
+      data?.find((r) => r.key === "league")?.value_json?.show_coding_board ===
+      true
+    );
+  },
+);

@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   Bell,
   BookOpen,
+  Code2,
   CalendarDays,
   ExternalLink,
   FileText,
@@ -34,6 +35,7 @@ import { areaName } from "./sections";
 const icons: Record<string, LucideIcon> = {
   overview: Gauge,
   league: Trophy,
+  coding: Code2,
   problems: Sigma,
   sessions: CalendarDays,
   photos: Images,
@@ -50,6 +52,7 @@ const icons: Record<string, LucideIcon> = {
 };
 const pages: Record<string, string> = {
   overview: "/",
+  coding: "/league/coding",
   photos: "/sessions",
   readings: "/roadmaps",
   announcements: "/",
@@ -60,7 +63,8 @@ const pages: Record<string, string> = {
 };
 const about: Record<string, string> = {
   overview: "What needs attention, what is coming up and what visitors see.",
-  league: "Import contests, review standings and publish rounds.",
+  league: "Write weekly rounds, run the final and review results.",
+  coding: "Import Codeforces contests and publish their standings.",
   problems: "Practice questions with hints, solutions and answers.",
   sessions: "Workshops, talks and competitions. Times are in IST.",
   photos: "Galleries attached to a session.",
@@ -95,7 +99,7 @@ export default function Shell({
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <div className="shell-side">
+      <div className="shell-side" role="banner">
         <div className="shell-brand">
           <Brand />
           <button

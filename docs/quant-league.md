@@ -1,6 +1,80 @@
 # Quant League · Quant Club DAU
 
-Students use `/league`. Editors, conveners and super admins use `/admin/league`. The general practice tracker stays on the student's device and never contributes to competition scores. No player account on the website is required.
+The League has two separate parts.
+
+| Part          | Public page      | Coordinator page | Who it ranks                                       |
+| ------------- | ---------------- | ---------------- | -------------------------------------------------- |
+| Weekly League | `/league`        | `/admin/league`  | DAU students who sign in and answer on the website |
+| Coding board  | `/league/coding` | `/admin/coding`  | Entrants of the club's Codeforces contests         |
+
+The coding board is hidden from visitors by default. To bring it back, open Settings, then Quant League, and tick **Show the Codeforces coding board to visitors**. No code change or new release is needed. While it is hidden, `/league/coding` opens the League and the coordinator menu leaves it out, but `/admin/coding` still works by address.
+
+Points never move between the two parts. The two-minute drill at `/league/drill` is practice, and its scores stay in the student's browser.
+
+# Weekly League
+
+## Turn it on
+
+1. In the Supabase SQL editor, run [0005_native_league.sql](../supabase/migrations/0005_native_league.sql) once. It only adds new tables and functions. It does not change existing content, accounts or coordinator access. Until it runs, the site shows an empty League and the coordinator page asks for the migration.
+2. In Supabase, open Authentication, then URL Configuration, and add `https://<site>/league/callback` to the redirect URLs. Keep the existing `/admin/callback` entry. Google itself needs no change.
+3. Sign in at `/league` with a real `@dau.ac.in` account and choose a name. Then try an account from another domain and check that it is turned away.
+
+The database accepts a player only when their verified email ends in `@dau.ac.in`. Coordinators with another address may play for practice. Every super admin, editor and convener is unranked, because they can open the answers.
+
+## Prepare a round
+
+- Open **New round**, or use **Import questions from a file** to load several drafts at once. Imported rounds start as drafts, one week apart. Check every date before publishing.
+- A weekly round needs three questions, each with a written solution. The usual points are 20, 30 and 50.
+- Answer types are a number (three attempts, worth 100%, 80% and 60%), several correct options (two attempts, 100% and 80%) and one correct option (one attempt). Numbers accept decimals and fractions.
+- **Different numbers for each student** takes one version per line, such as `n = 3 -> 7/8`. Write `{{n}}` in the question and solution. Each student always sees the same version.
+- Use **Preview question** to see the maths. Ask a second person to solve every question before it opens.
+- **Publish** shows the title, points and opening time. Titles, topics and questions stay in the database until the round opens.
+
+## While a round is open and after it closes
+
+- The website never sends an answer or solution to a browser before the round closes.
+- After the first student opens a round, its type, options and version numbers are fixed. You can still correct wording, answers, points and solutions. Correcting an answer regrades everyone. Set points to 0 to cancel a question.
+- **Results** lists every attempt and downloads as CSV. The file contains university emails, so keep it private. **Fits another version** marks a wrong answer that is right for a different student's numbers. Treat it as a reason to ask, not as proof.
+- Under **Players** you can correct a public name or hide a player from standings.
+
+## Season and final
+
+A season is every round with the same season name. Each player's best three quarters of the weekly rounds count, rounded up. Equal points share a place, and time is never compared.
+
+Create the final as a **Supervised final** with a room code and a short window. Read the code out in the room. A student has eight tries to enter it. The highest final score wins, and season points break a tie.
+
+## Question file
+
+```json
+{
+  "rounds": [
+    {
+      "title": "Round title",
+      "questions": [
+        {
+          "title": "Question title",
+          "topic": "Probability",
+          "kind": "number",
+          "points": 20,
+          "statement_md": "A fair coin is tossed {{n}} times. Find $P(\\text{no heads})$.",
+          "answer": "1/8",
+          "variants": [
+            { "values": { "n": "3" }, "answer": "1/8" },
+            { "values": { "n": "4" }, "answer": "1/16" }
+          ],
+          "solution_md": "Each toss is tails with probability $1/2$."
+        }
+      ]
+    }
+  ]
+}
+```
+
+For `single` and `multi`, add `options` as a list and give `answer` as positions counted from 0, such as `[0, 2]`. Keep real question files in the ignored `private` folder, never in Git.
+
+# Coding board
+
+Editors, conveners and super admins use `/admin/coding`. Students need no website account for this part.
 
 ## Connect a league
 
@@ -31,4 +105,4 @@ Monthly and overall results sum the selected rounds and use total solves as the 
 
 ## Local checks
 
-Use Node 24. Run `npm run test:data`, `npm run build`, `npm run test:editor` and `npm test` on a checkout without cloud variables. The editor suite uses local identities, a loopback database fixture and an isolated Codeforces test double. `EDITOR_SCREENSHOTS=1` captures clearly named test screenshots. The local site shows an empty league until connected. There is no demo login in the production build.
+Use Node 24. Run `npm run test:data`, `npm run build`, `npm run test:editor`, `npm run test:league` and `npm test` on a checkout without cloud variables. The editor suite uses local identities, a loopback database fixture and an isolated Codeforces test double. `EDITOR_SCREENSHOTS=1` captures clearly named test screenshots. The League suite runs the real migrations in a temporary database with fictional students. The local site shows an empty league until connected. There is no demo login in the production build.

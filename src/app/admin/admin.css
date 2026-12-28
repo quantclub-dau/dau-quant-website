@@ -535,3 +535,124 @@ a.ledger-row:hover {
 .league-form [role="alert"] {
   margin-top: 8px;
 }
+
+/* League rounds */
+.lq-editor > fieldset,
+.lq-question {
+  display: grid;
+  gap: 18px;
+}
+.lq-question {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  padding: 22px;
+}
+.lq-question legend {
+  font-weight: 600;
+  font-size: 17px;
+  float: left;
+}
+.lq-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px;
+}
+.lq-editor label > :is(input:not([type="checkbox"]), select, textarea) {
+  margin-top: 6px;
+}
+.lq-editor small[role="alert"] {
+  color: light-dark(#a32517, #ffa798);
+}
+.lq-correct {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+}
+.lq-correct label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lq-option {
+  display: flex;
+  gap: 12px;
+}
+.lq-option .prose > p {
+  margin: 0;
+}
+.lq-note {
+  border-left: 3px solid var(--gold);
+  padding-left: 14px;
+  margin-bottom: 18px;
+}
+.lq-item > details {
+  margin-bottom: 14px;
+}
+.lq-result {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) 2fr 46px;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.lq-result > b {
+  text-align: right;
+  font-size: 18px;
+}
+.lq-result ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-content: center;
+}
+.lq-result li {
+  font-size: 13px;
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: var(--raised);
+}
+.lq-result li[data-right="true"] {
+  color: var(--mint);
+}
+.lq-result li em {
+  color: var(--gold);
+  margin-left: 8px;
+}
+.lq-player {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: end;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.lq-hide {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+}
+@media (max-width: 620px) {
+  .lq-result,
+  .lq-player {
+    grid-template-columns: 1fr auto;
+  }
+  .lq-result ul,
+  .lq-player > label:first-child {
+    grid-column: 1/-1;
+  }
+}
+.lq-item > details {
+  border: 0;
+}
+.lq-item > details > summary {
+  font-size: 15px;
+  padding: 8px 12px 14px;
+}
+.lq-item > details > :not(summary) {
+  margin-inline: 12px;
+}
+.lq-results .actions {
+  margin-bottom: 14px;
+}

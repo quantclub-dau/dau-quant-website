@@ -186,3 +186,13 @@ description: "Dependency-ordered task list for DAU Quant Club Platform"
 - [x] Rebuild the coordinator area with grouped navigation, status filters, live previews and unsaved-change warnings.
 - [x] Run browser, accessibility, editor and data tests in both themes from 320px to 1440px.
 - [ ] Check coordinator sign-in and one real edit on the deployed preview.
+
+## Weekly League
+- [x] Add the League tables, functions and role tests.
+- [x] Add student sign-in, the round workspace, season paths, standings and solutions.
+- [x] Add the coordinator round editor, question import, results and player controls.
+- [x] Move the Codeforces standings to a coding board that stays hidden until a coordinator turns it on.
+- [x] Add the two-minute drill.
+- [x] Test the full journey with fictional students in both themes, by keyboard and by touch.
+- [ ] Apply migration 0005 and add the League callback to the hosted project.
+- [ ] Check a real `@dau.ac.in` sign-in and one private trial round before announcing the League.

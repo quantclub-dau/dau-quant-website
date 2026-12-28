@@ -37,3 +37,6 @@ coverage/
 .playwright-mcp/
 *.tsbuildinfo
 next-env.d.ts
+
+# Unpublished League questions and answers
+/private/

@@ -138,7 +138,10 @@ Keep the typography and mathematical figure. Add a small practice toolbar, local
 ## Coordinator workflow design
 Use an additive SQL migration for verified user roles, draft ownership, scheduling, protected history and access management. Keep the existing editor role and all public URLs. Enforce both at the database boundary and in server actions. Test transitions with an isolated database and a browser fixture. Keep live setup separate. The junior owns one additional reviewed resource and its filter check, outside the critical path.
 
-## Quant League
+## Weekly League
+Add separate tables with RLS on and no direct grants. Every read and write goes through security-definer functions with an empty search path. Mark answers in SQL so the site server never needs to hold them. Reuse Supabase Google sign-in with its own `/league/callback`, so coordinator sign-in is unchanged. Compute season places in one TypeScript module from the public snapshot. Test the SQL as each role, then run the built site against the same SQL in a browser.
+
+## Coding board
 Use a separate private roster and contest store with RLS and a narrow public snapshot RPC. Compute scores in TypeScript from one validated snapshot per round. Use signed Codeforces standings on the server. A protected GitHub Actions POST checks due rounds every 15 minutes. Add tests for authentication, automatic discovery, privacy, time boundaries, resync and score ties.
 
 Resolve validated Codeforces entrants to stable IDs inside the round write. Never reset moderator choices. Reuse the scheduled and manual import path and preserve existing UUID snapshots.

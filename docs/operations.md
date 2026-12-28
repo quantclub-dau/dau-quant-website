@@ -8,7 +8,7 @@ For native Git deployments use the [existing project's Git settings](https://ver
 
 If the GitHub identity already belongs to a different Vercel account, use the optional Site checks deployment job instead. In the main-only club-production GitHub environment set VERCEL_TOKEN to a project-scoped Vercel token and verify VERCEL_ORG_ID and VERCEL_PROJECT_ID. Set the repo variable ENABLE_VERCEL_CI to true only for this option. A push to main must pass all checks first. Leave this flag off when using native Git deployments.
 
-When changing domains, keep the previous hostname working until the new one is verified. Update SITE_URL in Vercel and GitHub, Supabase's site URL and exact /admin/callback redirect, Google’s authorized JavaScript origin, and the fixed scheduler URL. Keep Google's redirect URI pointed at Supabase Auth.
+When changing domains, keep the previous hostname working until the new one is verified. Update SITE_URL in Vercel and GitHub, Supabase's site URL and the exact /admin/callback and /league/callback redirects, Google’s authorized JavaScript origin, and the fixed scheduler URL. Keep Google's redirect URI pointed at Supabase Auth.
 
 ## League and uploads
 

@@ -79,3 +79,15 @@ Lint, type checking, the production build, six data tests, the editor integratio
 With a processor slowed four times in a phone viewport, the homepage painted its largest element after 0.5 to 2.1 seconds over three local runs. The slowest was the first run in a new browser. No network delay was simulated and Lighthouse was not run.
 
 These checks did not use the hosted database, a real sign-in or a deployed preview.
+
+## Weekly League
+
+The [League](screenshots/quant-league-desktop.jpg), [phone view](screenshots/quant-league-mobile.jpg), [question page](screenshots/quant-league-question.jpg) and [round editor](screenshots/quant-league-editor.jpg) captures use a fictional season from the test database.
+
+Database tests run each League function as a visitor, student, other-domain account and coordinator. The League browser suite uses the built site and the same SQL. It covers sign-in, import, publishing, a keyboard round, a touch answer, results, CSV download, closing, the final and the drill. It checks axe rules in both themes and overflow at 320, 768 and 1440 pixels.
+
+Sign-in is tested with a local stand-in for Supabase Auth. The hosted database, a real Google account and a real round have not been tested.
+
+The final run passed lint, type checking, the production build, 26 data tests, the League and editor suites, and 19 browser tests. First-load JavaScript is about 111 kB on the League page and 115 kB on a round.
+
+Repeated runs of the name form exposed a stall that a single run usually missed. The route had a `loading.tsx`, and React sometimes never displayed the refreshed page behind it. Without that file, 90 of 90 repeated runs finished. Keep it out until the framework is upgraded and the repeat test passes again.

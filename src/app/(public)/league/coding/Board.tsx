@@ -145,7 +145,7 @@ export default function Board({
     const params = new URLSearchParams({ view: v });
     if (period) params.set(v === "weekly" ? "week" : "month", String(period));
     if (s) params.set("season", s);
-    return "/league?" + params.toString();
+    return "/league/coding?" + params.toString();
   }
   function change(url: string) {
     set("");

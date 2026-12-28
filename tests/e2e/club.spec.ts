@@ -123,8 +123,9 @@ test("Mobile touch portrait viewer", async ({ browser, baseURL }) => {
     .getByRole("navigation")
     .getByRole("link", { name: "League" })
     .tap();
-  await page.getByRole("link", { name: "Monthly", exact: true }).tap();
-  await expect(page.getByText("No monthly results yet.")).toBeVisible();
+  await page.getByRole("link", { name: /Try today’s set/ }).tap();
+  await page.getByRole("button", { name: "Start today’s set" }).tap();
+  await expect(page.getByLabel("Answer")).toBeFocused();
   await context.close();
 });
 test("Sitemap, content, access guards and fallback", async ({ request }) => {
@@ -182,24 +183,22 @@ test("Compare tracks and read a highlighted Python example", async ({
   }
 });
 
-test("Quant League navigation, automatic entry and period deep links", async ({
-  page,
-}) => {
+test("League search and older coding links", async ({ page, request }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await page.getByLabel("Search site").fill("leaderboard");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/league$/);
-  await expect(page.getByText("Register your handle")).toHaveCount(0);
+  // The coding board stays hidden until a coordinator turns it on.
+  await expect(page.getByText(/Codeforces|coding board/i)).toHaveCount(0);
+  await page.goto("/league?view=monthly");
+  await expect(page).toHaveURL(/\/league$/);
   await expect(
-    page.getByText(/results appear here automatically/),
+    page.getByRole("heading", { name: "Quant League", level: 1 }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Overall", exact: true }).click();
-  await page.waitForURL("**/league?view=overall");
-  await page.reload();
-  await expect(
-    page.getByRole("link", { name: "Overall", exact: true }),
-  ).toHaveAttribute("aria-current", "page");
+  expect(await (await request.get("/sitemap.xml")).text()).not.toContain(
+    "/league/coding",
+  );
 });
 
 test("Turn the surface and compare a simulation with the theory", async ({

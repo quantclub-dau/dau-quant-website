@@ -29,6 +29,9 @@ jobs:
       - run: npm run test:editor
         env:
           PLAYWRIGHT_CHANNEL: chromium
+      - run: npm run test:league
+        env:
+          PLAYWRIGHT_CHANNEL: chromium
       - run: npm test
         env:
           PLAYWRIGHT_CHANNEL: chromium

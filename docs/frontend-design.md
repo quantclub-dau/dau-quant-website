@@ -27,7 +27,12 @@ The trial used this prompt.
 ## Coordinator workflows
 The coordinator’s first question is what needs review today. A metrics grid would put totals above urgent decisions. The selected layout starts with linked review counts and a chronological agenda, with a narrow directory beside it on desktop and a section chooser above it on phones. Use the existing mint ink, dark and light surfaces, hairlines and monospaced dates. Public visitors compare the first assignment in each track before starting. Keep the math hero and tuck real counts into the study guide.
 
-## Quant League
+## Weekly League
+A student arrives to answer this week's three questions. The first screen therefore holds the live round, its topics, points and closing time, with one button. The memorable element is the season chart. Each player is one path of cumulative points, drawn like the random walks on the homepage. The leader and the signed-in student carry colour, and hovering a row picks out its path. A table with the same totals follows.
+
+The question page gives the statement the largest type and keeps attempts, their value and the confidence choice beside the answer. The last attempt asks for confirmation. Puzzle sites and mental maths apps informed the pace of one question at a time with immediate feedback. Speed belongs only to the drill, because places never depend on time.
+
+## Coding board
 Students need the current problem first and a way to check scores after solving. A podium sketch put three names above the action and left a hole on an empty week. A second sketch pairs the league title with the scoring curve at 1440px and stacks them at 390px. Use that composition with a round strip and a compact standings ledger. Keep the club type, mint on navy, warm light theme, tabular digits and hairlines. Animate the actual bonus steps and row transitions only when motion is welcome. Never fill an empty leaderboard with sample competitors.
 
 ## Visual refinement

@@ -1,8 +1,11 @@
+import { codingBoard } from "@/lib/admin";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { dateLabel, readable } from "@/lib/schema";
 import { canOpen, canPublish, sections, writerSections } from "./sections";
 import type { member } from "@/lib/admin";
+import { leagueHome } from "@/lib/student";
+import { phase } from "@/lib/quant";
 import { Access, Recover, type Activity } from "./People";
 export type Account = NonNullable<Awaited<ReturnType<typeof member>>>;
 
@@ -106,7 +109,7 @@ async function Overview({ account }: { account: Account }) {
   const now = new Date().toISOString();
   const live = (table: string) =>
     db.from(table).select("id", { count: "exact", head: true });
-  const [reviews, radar, dates, deadlines, scheduled, changes, shown] =
+  const [reviews, radar, dates, deadlines, scheduled, changes, league, shown] =
     await Promise.all([
       Promise.all(
         writerSections.map(async (section) => {
@@ -145,6 +148,7 @@ async function Overview({ account }: { account: Account }) {
         .order("published_at")
         .limit(5),
       history(account),
+      leagueHome(),
       Promise.all([
         live("sessions").eq("published", true),
         live("radar_items").eq("status", "active"),
@@ -180,16 +184,37 @@ async function Overview({ account }: { account: Account }) {
       path: "research",
     })),
   ]
+    .concat(
+      (league?.rounds ?? []).flatMap((r) => {
+        const state = phase(r, Date.now());
+        return state === "closed"
+          ? []
+          : [
+              {
+                title: r.title,
+                at: state === "open" ? r.closes_at : r.opens_at,
+                label: state === "open" ? "League closes" : "League opens",
+                path: "league",
+              },
+            ];
+      }),
+    )
     .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
     .slice(0, 5);
   const site = [
     ["sessions", "Sessions"],
     ["radar", "Radar listings"],
-    ["league", "League rounds"],
+    ["coding", "Coding rounds"],
     ["problems", "Problems"],
     ["research", "Articles"],
     ["resources", "Resources"],
   ].map(([path, label], i) => ({ path, label, count: shown[i].count ?? 0 }));
+  if (!(await codingBoard(db))) site.splice(2, 1);
+  site.unshift({
+    path: "league",
+    label: "League rounds",
+    count: league?.rounds.length ?? 0,
+  });
   return (
     <section className="overview">
       <div className="quick">
@@ -247,7 +272,7 @@ async function Overview({ account }: { account: Account }) {
               </Link>
             ))
           ) : (
-            <p>No upcoming sessions, deadlines or scheduled articles.</p>
+            <p>No upcoming sessions, rounds, deadlines or articles.</p>
           )}
         </div>
         <div className="desk-block">

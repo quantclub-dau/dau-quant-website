@@ -1,8 +1,10 @@
 import { notFound, redirect } from "next/navigation";
-import { member } from "@/lib/admin";
+import { codingBoard, member } from "@/lib/admin";
 import defaults from "@/data/catalog.json";
 import Settings from "../Settings";
 import LeagueAdmin from "../LeagueAdmin";
+import Rounds from "../Rounds";
+import { adminSchema } from "@/lib/quant-admin";
 import { readable, settings, tables } from "@/lib/schema";
 import {
   areas,
@@ -35,14 +37,21 @@ export default async function Dashboard({
     }))
     .filter((g) => g.keys.length);
   if (!groups.some((g) => g.keys.includes(name)) || path.length > 1) notFound();
+  // The coding board keeps its address but leaves the menu while visitors can't see it.
+  const coding = name === "coding" || (await codingBoard(account.db));
   return (
     <Shell
-      groups={groups}
+      groups={groups.map((g) => ({
+        ...g,
+        keys: g.keys.filter((k) => k !== "coding" || coding),
+      }))}
       current={name}
       role={readable(account.role)}
       email={account.user.email!}
     >
       {name === "league" ? (
+        <League db={account.db} />
+      ) : name === "coding" ? (
         <LeagueAdmin db={account.db} />
       ) : isSection(name) ? (
         <Content
@@ -60,6 +69,17 @@ export default async function Dashboard({
       )}
     </Shell>
   );
+}
+async function League({ db }: { db: Account["db"] }) {
+  const { data, error } = await db.rpc("quant_admin");
+  if (error)
+    return (
+      <p role="alert">
+        The League isn’t set up in this database yet. Apply migration
+        0005_native_league.sql, then reload.
+      </p>
+    );
+  return <Rounds data={adminSchema.parse(data)} />;
 }
 async function Content({
   account,

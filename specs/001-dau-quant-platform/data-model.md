@@ -161,7 +161,17 @@
 - `github_url`, `linkedin_url`: `TEXT` NULLABLE
 - `display_order`: `INT` NOT NULL, default `100`
 
-## Quant League
+## Weekly League
+- `quant_members`: one row per Auth user with a public name and a hidden switch. The email stays in `auth.users`.
+- `quant_rounds`: slug, type (`weekly` or `final`), title, season, opening and closing times, publication and the final's room code.
+- `quant_questions`: position, topic, type, points, statement, options, answer, tolerance, versions and solution.
+- `quant_entries`: who opened a round, when, and whether they were ranked at that moment.
+- `quant_attempts`: each submitted answer with its attempt number, result, optional confidence and time.
+- `quant_code_tries`: counts room code guesses.
+
+No API role can read these tables. `quant_home` and `quant_round` serve visitors. `quant_me`, `quant_join`, `quant_enter` and `quant_submit` serve a signed-in student. `quant_admin`, `quant_save`, `quant_remove`, `quant_moderate` and `quant_report` check for a publishing coordinator first.
+
+## Coding board
 league_players stores unique case-insensitive handles, optional public names and eligibility. league_rounds stores the contest ID, canonical URL, season, title, IST week derived from start, end, publication switches, editorial and a single replaceable snapshot of official solo results. league_snapshot exposes published results for enabled participants only and delays editorials until the round ends. league_gate serializes upstream requests across workers.
 
 The transient cf_entries input is consumed by a write trigger, never stored. league_aliases maps retired handles to the canonical player so later syncs can reproduce historical results. Merging overlapping results keeps the fastest solve.

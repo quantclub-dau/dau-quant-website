@@ -1,150 +1,373 @@
 import Link from "next/link";
-
-import { catalog, configured, publicClient } from "@/lib/catalog";
-import { publishedRound } from "@/lib/league";
-import { bonuses } from "@/lib/league-scores";
-import Board from "./Board";
-
-import "./league.css";
+import { ArrowRight } from "lucide-react";
+import { catalog, configured } from "@/lib/catalog";
+import { ist } from "@/lib/league-scores";
+import { award, phase, roundTable, seasonTable } from "@/lib/quant";
+import { sums, today } from "@/lib/drill";
+import { leagueHome, student } from "@/lib/student";
+import { Figure } from "@/components/Figure";
+import Countdown from "./Countdown";
+import SeasonBoard from "./Season";
+import { NameForm, Rename, SignIn, Start } from "./Join";
+import { Calibration, Slots } from "./Charts";
+import { leaveSession } from "./actions";
+import "./quant.css";
 
 export const metadata = {
   title: "Quant League",
   description:
-    "Weekly mathematics and probability contests, standings and solutions from Quant Club DAU.",
+    "Three maths and probability questions every week for students at Dhirubhai Ambani University, with season standings and worked solutions.",
 };
+// Leave out a loading.tsx here. With React 19.2 it sometimes left the refreshed
+// page waiting forever after a student saved their name.
 export const dynamic = "force-dynamic";
 
-function Curve() {
-  const y = [...bonuses, 0].map((b) => 148 - b * 10);
+// The award ladder itself: what a 50 point question pays on each attempt.
+function Ladder() {
   return (
-    <div className="ql-curve">
+    <figure className="lg-ladder">
       <svg
-        viewBox="0 0 410 207"
+        viewBox="0 0 300 170"
         role="img"
-        aria-label="Points by solve order. First 110, second 107, third 105, all other solves 100."
+        aria-label="A 50 point question pays 50 on the first attempt, 40 on the second and 30 on the third."
       >
-        <g className="ql-lines">
-          {[48, 98, 148].map((n) => (
-            <path key={n} d={"M22 " + n + "H395"} />
-          ))}
-          {[62, 157, 252, 347].map((n) => (
-            <path key={n} d={"M" + n + " 20V166"} />
-          ))}
-        </g>
-        <path
-          d="M24 48H109V78H205V98H300V148H391V166H24Z"
-          fill="url(#league-fill)"
-        />
-        <defs>
-          <linearGradient id="league-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop stopColor="currentColor" stopOpacity=".24" />
-            <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path
-          className="ql-trace"
-          d="M24 48H109V78H205V98H300V148H391"
-          pathLength="1"
-        />
-        {y.map((v, i) => (
-          <g key={v} transform={"translate(" + (62 + i * 95) + "," + v + ")"}>
-            <circle r="5" />
-            <text y="-14">{100 + (bonuses[i] ?? 0)}</text>
-            <text y={189 - v} className="ql-axis">
-              {["1st", "2nd", "3rd", "4th +"][i]}
-            </text>
-          </g>
-        ))}
+        <path className="lg-guides" d="M0 140H300" />
+        {[1, 2, 3].map((n) => {
+          const v = award(50, n),
+            h = v * 2.1;
+          return (
+            <g key={n} transform={"translate(" + (n - 1) * 104 + ",0)"}>
+              <rect
+                x="6"
+                y={140 - h}
+                width="80"
+                height={h}
+                rx="3"
+                opacity={1.18 - n * 0.24}
+              />
+              <text x="46" y={140 - h - 9}>
+                {v}
+              </text>
+              <text x="46" y="161" className="lg-axis">
+                {["First", "Second", "Third"][n - 1]}
+              </text>
+            </g>
+          );
+        })}
       </svg>
-      <span>Points by solve order</span>
-    </div>
+      <figcaption>Points for a 50 point question, by attempt</figcaption>
+    </figure>
   );
 }
-async function read() {
-  if (!configured) return [];
-  try {
-    const { data, error } = await publicClient().rpc("league_snapshot");
-    if (error) return null;
-    return publishedRound.array().parse(data);
-  } catch {
-    return null;
-  }
-}
-export default async function League() {
-  const [c, records] = await Promise.all([catalog(), read()]);
-  const warmup = c.problems.find((p) => p.is_weekly_pick);
+export default async function League({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const query = await searchParams;
+  const [home, account, { settings }] = await Promise.all([
+    leagueHome(),
+    student(),
+    catalog(),
+  ]);
+  const me = account?.me;
+  if (!home)
+    return (
+      <div className="wrap inner" role="alert">
+        <h1>Quant League</h1>
+        <p>The League could not be loaded. Your answers and scores are safe.</p>
+        <Link href="/league" className="btn">
+          Retry
+        </Link>
+      </div>
+    );
+  const now = Date.parse(home.now);
+  const live = home.rounds.findLast((r) => phase(r, now) === "open");
+  const next = home.rounds.findLast((r) => phase(r, now) === "upcoming");
+  const current = live ?? next;
+  const seasons = [...new Set(home.rounds.map((r) => r.season))];
+  const season =
+    typeof query.season === "string" && seasons.includes(query.season)
+      ? query.season
+      : (live?.season ??
+        home.rounds.find((r) => phase(r, now) === "closed")?.season ??
+        seasons[0]);
+  const table = seasonTable(home, season ?? "");
+  const past = home.rounds.filter(
+    (r) => r.season === season && phase(r, now) === "closed",
+  );
+  const numbers = new Map(table.rounds.map((r, i) => [r.slug, i + 1]));
+  const final = past.find((r) => r.kind === "final");
+  const champions = final
+    ? roundTable(home, final.slug).filter((r) => r.place === 1 && r.total > 0)
+    : [];
+  const mine = table.rows.find((r) => r.id === me?.id);
+  const entered = !!live && !!me?.rounds.some((r) => r.slug === live.slug);
   return (
-    <div className={"ql wrap" + (records?.length ? " ql-season" : "")}>
-      <section className="ql-intro">
-        <div>
-          <span className="label kicker">Weekly challenge</span>
-          <h1>
-            Quant <em>League</em>
-          </h1>
-          <p>
-            One maths problem a week. Compete solo on Codeforces and your handle
-            and results appear here automatically.
-          </p>
+    <>
+      <section className="grid-bg lg-hero">
+        <div className="wrap">
+          <div>
+            {season && <p className="kicker">{season}</p>}
+            <h1>Quant League</h1>
+            <p>
+              Three questions a week on probability, strategy and markets. Work
+              on paper, take your time, and climb the season table.
+            </p>
+            {me?.eligible && (
+              <div className="lg-who">
+                {me.name ? (
+                  <>
+                    <span>
+                      Playing as <strong>{me.name}</strong>
+                      {me.staff && " (unranked)"}
+                    </span>
+                    <Rename name={me.name} />
+                  </>
+                ) : (
+                  <span>Signed in</span>
+                )}
+                <form action={leaveSession}>
+                  <button className="lg-link">Sign out</button>
+                </form>
+              </div>
+            )}
+          </div>
+          <div className="lg-live">
+            {query.signin && !me?.eligible && (
+              <p role="alert" className="lg-alert">
+                {query.signin === "domain"
+                  ? "The League is for DAU students. Sign in with your @dau.ac.in account."
+                  : "Sign-in didn’t finish. Try again."}
+              </p>
+            )}
+            {current ? (
+              <>
+                <p className="lg-status" data-live={!!live || undefined}>
+                  {live
+                    ? live.kind === "final"
+                      ? "Season final is open"
+                      : "Open now"
+                    : "Next round"}
+                </p>
+                <h2>{current.title}</h2>
+                <Slots questions={current.questions} />
+                <Countdown
+                  key={current.slug + (live ? "-open" : "")}
+                  to={live ? live.closes_at : current.opens_at}
+                  now={home.now}
+                  label={live ? "Closes in" : "Opens in"}
+                />
+                <small className="lg-when">
+                  {live
+                    ? "Closes " + ist(live.closes_at)
+                    : "Opens " + ist(current.opens_at)}
+                </small>
+              </>
+            ) : (
+              <>
+                <h2>
+                  {past.length
+                    ? "The next round is being written"
+                    : "The first round hasn’t been announced yet"}
+                </h2>
+                <p>
+                  {me?.name
+                    ? "You’re in. Your name is saved for the first round."
+                    : "Sign in now to choose your name, then practise while you wait."}
+                </p>
+              </>
+            )}
+            {!me?.eligible ? (
+              configured ? (
+                <SignIn next={live?.slug} />
+              ) : (
+                <Link className="btn" href="/problems">
+                  Try a practice problem <ArrowRight aria-hidden />
+                </Link>
+              )
+            ) : !me.name ? (
+              <NameForm suggestion={account!.suggestion} />
+            ) : live ? (
+              entered ? (
+                <Link className="btn primary" href={"/league/" + live.slug}>
+                  Continue the round <ArrowRight aria-hidden />
+                </Link>
+              ) : (
+                <Start slug={live.slug} final={live.kind === "final"} />
+              )
+            ) : (
+              <Link className="btn" href="/problems">
+                Practise while you wait <ArrowRight aria-hidden />
+              </Link>
+            )}
+          </div>
         </div>
-        {records?.length ? (
-          <a href="#rules" className="ql-rule-link">
-            Scoring rules ↓
-          </a>
-        ) : (
-          <Curve />
+      </section>
+      <div className="wrap lg">
+        {champions.length > 0 && (
+          <section className="lg-champion">
+            <p className="kicker">
+              {champions.length > 1 ? "Joint champions" : "Champion"}, {season}
+            </p>
+            <h2>{champions.map((c) => c.name).join(" and ")}</h2>
+            <Link className="accent" href={"/league/" + final!.slug}>
+              See the final
+            </Link>
+          </section>
         )}
-      </section>
-      {records === null ? (
-        <div className="ql-blank" role="alert">
-          <h2>Standings unavailable</h2>
-          <p>The league could not load the last sync.</p>
-          <a href="/league" className="btn">
-            Retry
-          </a>
-        </div>
-      ) : (
-        <Board
-          all={records.map((r) => ({
-            ...r,
-            editorial: r.editorial ? "available" : null,
-          }))}
-          now={Date.now()}
-          warmup={warmup?.slug}
-        />
-      )}
-      <section id="rules" className="ql-rules">
-        <div>
-          <h2>How to play</h2>
-          {!!records?.length && <Curve />}
-        </div>
-        <div>
-          <h3>01 / Enter on Codeforces</h3>
-          <p>
-            Open the weekly contest and join its group if required. Use the same
-            Codeforces account each week. Once you appear in the official
-            standings, the next sync adds your handle and results to the public
-            leaderboard.
-          </p>
-          <h3>02 / Solve solo</h3>
-          <p>
-            Enter as an official individual contestant. A solve before the
-            deadline earns 100 points. The first three places earn 10, 7 and 5
-            extra. Tied times share the same place and skip the next place. A
-            solve without a recorded time earns the base score.
-          </p>
-          <h3>03 / Follow your season</h3>
-          <p>
-            Practice, virtual entries and teams do not count. A round belongs to
-            the month it starts in India. Monthly and overall standings add
-            points, then compare solves. Equal totals and solve counts share a
-            rank. A streak counts consecutive solved rounds in your selection.
-          </p>
-          <p>
-            Results can change during judging. Look for the final sync below the
-            round title. <Link href="/problems">Practise between rounds ↗</Link>
-          </p>
-        </div>
-      </section>
-    </div>
+        <section className="band" id="season">
+          <div className="section-head">
+            <h2>Season table</h2>
+            {seasons.length > 1 ? (
+              <nav className="lg-seasons" aria-label="Seasons">
+                {seasons.map((s) => (
+                  <Link
+                    key={s}
+                    href={"/league?season=" + encodeURIComponent(s) + "#season"}
+                    aria-current={s === season ? "page" : undefined}
+                  >
+                    {s}
+                  </Link>
+                ))}
+              </nav>
+            ) : (
+              <p>
+                Your best three quarters of the rounds count, so one busy week
+                never ends a season.
+              </p>
+            )}
+          </div>
+          {table.rows.length ? (
+            <SeasonBoard key={season} season={table} me={me?.id} />
+          ) : (
+            <div className="lg-none">
+              <h3>Standings start after the first round closes</h3>
+              <p>Every player with an answer in the round appears here.</p>
+            </div>
+          )}
+        </section>
+        {me?.name && (mine || me.calibration.length > 0) && (
+          <section className="band lg-me">
+            <div className="section-head">
+              <h2>Your season</h2>
+              <p>Only you can see how sure you were.</p>
+            </div>
+            <div className="lg-me-grid">
+              {mine && (
+                <dl>
+                  <div>
+                    <dt>Place</dt>
+                    <dd>
+                      {mine.place}
+                      <small> of {table.rows.length}</small>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Points</dt>
+                    <dd>{mine.total}</dd>
+                  </div>
+                  <div>
+                    <dt>Rounds in a row</dt>
+                    <dd>{mine.streak}</dd>
+                  </div>
+                </dl>
+              )}
+              <Calibration points={me.calibration} />
+            </div>
+          </section>
+        )}
+        {past.length > 0 && (
+          <section className="band">
+            <div className="section-head">
+              <h2>Past rounds</h2>
+              <p>Every closed round stays open for practice with solutions.</p>
+            </div>
+            <div className="lg-past">
+              {past.map((r) => (
+                <Link key={r.slug} href={"/league/" + r.slug}>
+                  <span className="lg-num">
+                    {r.kind === "final" ? "F" : numbers.get(r.slug)}
+                  </span>
+                  <span className="lg-past-name">
+                    <strong>{r.title}</strong>
+                    <small>
+                      {r.kind === "final" ? "Season final, " : ""}
+                      {r.scores.length}{" "}
+                      {r.scores.length === 1 ? "player" : "players"}
+                    </small>
+                  </span>
+                  <span className="lg-mini" aria-hidden>
+                    {r.questions.slice(0, 3).map((q, i) => (
+                      <Figure key={i} topic={q.topic ?? ""} />
+                    ))}
+                  </span>
+                  <ArrowRight aria-hidden />
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+        <section className="band lg-rules" id="rules">
+          <div>
+            <h2>How it works</h2>
+            <Ladder />
+          </div>
+          <dl>
+            <dt>Three questions, 20, 30 and 50 points</dt>
+            <dd>
+              A round stays open for days. There is no timer, and speed never
+              decides a place. Equal points share a place.
+            </dd>
+            <dt>A second try costs a little</dt>
+            <dd>
+              Number questions give three attempts, worth 100%, 80% and 60%.
+              Questions with several correct options give two. Single choice
+              gives one.
+            </dd>
+            <dt>The numbers are yours</dt>
+            <dd>
+              Some questions give each student different values, so a friend’s
+              answer won’t fit. Discuss the method after the round closes.
+            </dd>
+            <dt>The final decides the champion</dt>
+            <dd>
+              Each semester ends with a short supervised final on campus. Season
+              points break a tie. Coordinators who can see answers play without
+              a rank.
+            </dd>
+          </dl>
+        </section>
+        <section className="band lg-between">
+          <span className="lg-sum" aria-hidden>
+            {sums(today(now))().text}
+          </span>
+          <div>
+            <h2>Two-minute drill</h2>
+            <p>
+              Mental maths against the clock. Everyone gets the same set each
+              day. It’s practice, so it never changes your League points.
+            </p>
+            <Link className="btn" href="/league/drill">
+              Try today’s set <ArrowRight aria-hidden />
+            </Link>
+          </div>
+        </section>
+        {settings.league.show_coding_board && (
+          <section className="band lg-between">
+            <h2>Prefer to code it?</h2>
+            <div>
+              <p>
+                The coding board follows the club’s Codeforces contests. It has
+                its own standings, separate from the League.
+              </p>
+              <Link className="btn" href="/league/coding">
+                Open the coding board <ArrowRight aria-hidden />
+              </Link>
+            </div>
+          </section>
+        )}
+      </div>
+    </>
   );
 }
