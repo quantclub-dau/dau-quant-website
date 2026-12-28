@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Lock, X } from "lucide-react";
 import type { OpenQuestion } from "@/lib/quant";
@@ -374,13 +374,18 @@ export default function Play({
   );
   const router = useRouter();
   const head = useRef<HTMLHeadingElement>(null);
+  const moved = useRef(false);
+  // Opening the page leaves focus alone. Choosing a question moves it there.
+  useEffect(() => {
+    if (moved.current) head.current?.focus();
+  }, [i]);
   const q = questions[i];
   const played = questions.some((x) => x.mine.length);
   const total = questions.reduce((n, x) => n + outcome(x).earned, 0);
   const max = questions.reduce((n, x) => n + x.points, 0);
   function show(next: number) {
+    moved.current = true;
     go(next);
-    requestAnimationFrame(() => head.current?.focus());
   }
   return (
     <div className="lg-play">
