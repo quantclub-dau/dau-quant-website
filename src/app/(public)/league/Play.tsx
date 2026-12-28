@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Lock, X } from "lucide-react";
 import type { OpenQuestion } from "@/lib/quant";
-import { award } from "@/lib/quant-rules";
+import { award, outcome } from "@/lib/quant-rules";
 import { Answer } from "@/components/Practice";
 import { Figure } from "@/components/Figure";
 import { submitAnswer } from "./actions";
@@ -29,15 +29,6 @@ function decimal(text: string) {
     return null;
   const v = Number(m[0]) / Number(m[1] ?? 1);
   return Number.isFinite(v) ? v : null;
-}
-function outcome(q: OpenQuestion) {
-  const hit = q.mine.find((a) => a.correct);
-  return {
-    hit,
-    earned: hit ? award(q.points, hit.n) : 0,
-    left: q.tries - q.mine.length,
-    done: !!hit || q.mine.length >= q.tries,
-  };
 }
 function Attempts({ q }: { q: OpenQuestion }) {
   return (
@@ -345,8 +336,8 @@ function Finish({
           {total} of {max}
         </h2>
         <p>
-          That’s your round. Solutions and standings open when it closes on{" "}
-          {closes}.
+          That’s every question so far. Solutions and standings open when the
+          round closes on {closes}.
         </p>
       </div>
       <div>

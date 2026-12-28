@@ -194,5 +194,7 @@ description: "Dependency-ordered task list for DAU Quant Club Platform"
 - [x] Move the Codeforces standings to a coding board that stays hidden until a coordinator turns it on.
 - [x] Add the two-minute drill.
 - [x] Test the full journey with fictional students in both themes, by keyboard and by touch.
-- [ ] Apply migration 0005 and add the League callback to the hosted project.
+- [x] Apply migration 0005 and add the League callback to the hosted project.
+- [x] Allow one to twelve questions in a round, added at any time until it closes.
+- [ ] Apply migration 0006 to the hosted project.
 - [ ] Check a real `@dau.ac.in` sign-in and one private trial round before announcing the League.

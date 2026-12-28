@@ -290,6 +290,11 @@ function RoundEditor({
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
   const fixed = entered > 0;
+  // Solutions are public once a round closes, so late questions would not be fair.
+  const [over] = useState(
+    () => entered > 0 && Date.parse(initial.closes_at) <= Date.now(),
+  );
+  const last = doc.questions.at(-1);
   function label(next: Partial<RoundDoc>) {
     const d = { ...doc, ...next };
     change({
@@ -328,7 +333,10 @@ function RoundEditor({
         <p className="lq-note">
           {entered} {entered === 1 ? "student has" : "students have"} opened
           this round. You can still correct wording, answers, points and
-          solutions. Set points to 0 to cancel a question.
+          solutions. Set points to 0 to cancel a question.{" "}
+          {over
+            ? "It has closed, so put new questions in the next round."
+            : "You can also add questions until it closes."}
         </p>
       )}
       <fieldset disabled={busy}>
@@ -429,7 +437,7 @@ function RoundEditor({
             <QuestionFields
               q={q}
               n={i + 1}
-              fixed={fixed}
+              fixed={fixed && !!q.id}
               change={(next) => {
                 touch(true);
                 fail("");
@@ -443,20 +451,20 @@ function RoundEditor({
             />
           </div>
         ))}
-        {!fixed && (doc.kind === "final" || doc.questions.length !== 3) && (
+        {!over && (
           <div className="actions">
-            {doc.questions.length < (doc.kind === "final" ? 12 : 3) && (
+            {doc.questions.length < 12 && (
               <button
                 type="button"
                 className="btn small"
                 onClick={() =>
-                  change({ questions: [...doc.questions, blank(10)] })
+                  change({ questions: [...doc.questions, blank(20)] })
                 }
               >
                 Add question
               </button>
             )}
-            {doc.questions.length > 1 && (
+            {doc.questions.length > 1 && !(fixed && last?.id) && (
               <button
                 type="button"
                 className="btn small danger"
@@ -792,7 +800,7 @@ export default function Rounds({ data }: { data: LeagueAdminData }) {
               ...week(now),
               published: false,
               code: "",
-              questions: [blank(20), blank(30), blank(50)],
+              questions: [blank(20)],
               entered: 0,
             })
           }

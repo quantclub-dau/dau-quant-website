@@ -83,12 +83,14 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
   border-block: 1px solid var(--line);
+  overflow: hidden;
 }
 .lg-slots li {
+  /* The outer lines fall outside the list, so any number of rows stays ruled. */
+  margin: -1px 0 0 -1px;
+  border: solid var(--line);
+  border-width: 1px 0 0 1px;
   padding: 14px 12px 12px;
-}
-.lg-slots li + li {
-  border-left: 1px solid var(--line);
 }
 .lg-slots .figure {
   height: 48px;
@@ -901,7 +903,8 @@
 }
 .lg-spread > div {
   display: grid;
-  grid-template-columns: repeat(10, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 3px;
   height: 230px;
 }

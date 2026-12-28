@@ -2,7 +2,14 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { catalog } from "@/lib/catalog";
 import { ist } from "@/lib/league-scores";
-import { award, phase, roundTable, seasonTable } from "@/lib/quant";
+import {
+  award,
+  phase,
+  roundSchema,
+  roundTable,
+  seasonTable,
+} from "@/lib/quant";
+import { outcome } from "@/lib/quant-rules";
 import { sums, today } from "@/lib/drill";
 import { leagueHome, student } from "@/lib/student";
 import { Figure } from "@/components/Figure";
@@ -16,7 +23,7 @@ import "./quant.css";
 export const metadata = {
   title: "Quant League",
   description:
-    "Three maths and probability questions every week for students at Dhirubhai Ambani University, with season standings and worked solutions.",
+    "Weekly maths and probability questions for students at Dhirubhai Ambani University, with season standings and worked solutions.",
 };
 // Leave out a loading.tsx here. With React 19.2 it sometimes left the refreshed
 // page waiting forever after a student saved their name.
@@ -103,6 +110,15 @@ export default async function League({
     : [];
   const mine = table.rows.find((r) => r.id === me?.id);
   const entered = !!live && !!me?.rounds.some((r) => r.slug === live.slug);
+  // Shows a returning student that a question was added since their last visit.
+  const opened =
+    entered && account
+      ? roundSchema.safeParse(
+          (await account.db.rpc("quant_round", { round_slug: live.slug })).data,
+        ).data
+      : undefined;
+  const left =
+    opened?.questions?.filter((q) => !outcome(q).done).length ?? null;
   return (
     <>
       <section className="grid-bg lg-hero">
@@ -111,8 +127,8 @@ export default async function League({
             {season && <p className="kicker">{season}</p>}
             <h1>Quant League</h1>
             <p>
-              Three questions a week on probability, strategy and markets. Work
-              on paper, take your time, and climb the season table.
+              New questions every week on probability, strategy and markets.
+              Work on paper, take your time, and climb the season table.
             </p>
             {me?.eligible && (
               <div className="lg-who">
@@ -192,9 +208,20 @@ export default async function League({
               <NameForm suggestion={account!.suggestion} />
             ) : live ? (
               entered ? (
-                <Link className="btn primary" href={"/league/" + live.slug}>
-                  Continue the round <ArrowRight aria-hidden />
-                </Link>
+                <>
+                  <Link className="btn primary" href={"/league/" + live.slug}>
+                    Continue the round <ArrowRight aria-hidden />
+                  </Link>
+                  {left !== null && (
+                    <small className="lg-when">
+                      {left
+                        ? left +
+                          (left === 1 ? " question" : " questions") +
+                          " left to answer"
+                        : "You’ve answered every question so far"}
+                    </small>
+                  )}
+                </>
               ) : (
                 <Start slug={live.slug} final={live.kind === "final"} />
               )
@@ -316,10 +343,11 @@ export default async function League({
             <Ladder />
           </div>
           <dl>
-            <dt>Three questions, 20, 30 and 50 points</dt>
+            <dt>Harder questions earn more</dt>
             <dd>
-              A round stays open for days. There is no timer, and speed never
-              decides a place. Equal points share a place.
+              A round stays open for days, and new questions can appear until it
+              closes. There is no timer, and speed never decides a place. Equal
+              points share a place.
             </dd>
             <dt>A second try costs a little</dt>
             <dd>

@@ -50,7 +50,7 @@ Run `npm run lint`, `npm run typecheck`, `npm run test:data`, `npm run build` an
 
 ## Coordinator setup and daily use
 
-Apply all migrations through 0005_native_league.sql in order before using the editor. Apply each missing migration once. An existing database keeps its hosted content. The second migration does not grant anyone new access. Provision the first verified super_admin in the Supabase dashboard. Keep at least two trusted maintainers. New accounts need a verified Auth user as well as the matching allowlist entry. Adding an address in /admin/access does not send an invitation.
+Apply all migrations through 0006_flexible_rounds.sql in order before using the editor. Apply each missing migration once. An existing database keeps its hosted content. The second migration does not grant anyone new access. Provision the first verified super_admin in the Supabase dashboard. Keep at least two trusted maintainers. New accounts need a verified Auth user as well as the matching allowlist entry. Adding an address in /admin/access does not send an invitation.
 
 | Role | Scope |
 | --- | --- |

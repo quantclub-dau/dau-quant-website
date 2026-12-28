@@ -15,7 +15,7 @@ Points never move between the two parts. The two-minute drill at `/league/drill`
 
 ## Turn it on
 
-1. In the Supabase SQL editor, run [0005_native_league.sql](../supabase/migrations/0005_native_league.sql) once. It only adds new tables and functions. It does not change existing content, accounts or coordinator access. Until it runs, the site shows an empty League and the coordinator page asks for the migration.
+1. In the Supabase SQL editor, run [0005_native_league.sql](../supabase/migrations/0005_native_league.sql) once. It only adds new tables and functions. It does not change existing content, accounts or coordinator access. Until it runs, the site shows an empty League and the coordinator page asks for the migration. Then run [0006_flexible_rounds.sql](../supabase/migrations/0006_flexible_rounds.sql) once. It replaces the function that saves a round and changes no stored data.
 2. In Supabase, open Authentication, then URL Configuration, and add `https://<site>/league/callback` to the redirect URLs. Keep the existing `/admin/callback` entry.
 3. In Google Auth Platform, open Branding and set the home page, `https://<site>/privacy` and `https://<site>/terms`. Leave the logo empty, because a logo starts a brand review. Then open Audience and choose **Publish app**. While the status is Testing, only listed test users can sign in.
 4. Sign in at `/league` with a real `@dau.ac.in` account and choose a name. Then try an account from another domain and check that it is turned away.
@@ -25,7 +25,9 @@ The database accepts a player only when their verified email ends in `@dau.ac.in
 ## Prepare a round
 
 - Open **New round**, or use **Import questions from a file** to load several drafts at once. Imported rounds start as drafts, one week apart. Check every date before publishing.
-- A weekly round needs three questions, each with a written solution. The usual points are 20, 30 and 50.
+- A round holds one to twelve questions, each with a written solution. Give harder questions more points, such as 20, 30 and 50.
+- You can start with one question and add more at any time while the round is open. Give students enough days for a late question. They see it when they next load the League. After the round closes, put new questions in the next round.
+- Points add up across a season, so a round with more points counts for more. Keep the weekly totals similar if every week should matter equally.
 - Answer types are a number (three attempts, worth 100%, 80% and 60%), several correct options (two attempts, 100% and 80%) and one correct option (one attempt). Numbers accept decimals and fractions.
 - **Different numbers for each student** takes one version per line, such as `n = 3 -> 7/8`. Write `{{n}}` in the question and solution. Each student always sees the same version.
 - Use **Preview question** to see the maths. Ask a second person to solve every question before it opens.
@@ -34,7 +36,7 @@ The database accepts a player only when their verified email ends in `@dau.ac.in
 ## While a round is open and after it closes
 
 - The website never sends an answer or solution to a browser before the round closes.
-- After the first student opens a round, its type, options and version numbers are fixed. You can still correct wording, answers, points and solutions. Correcting an answer regrades everyone. Set points to 0 to cancel a question.
+- After the first student opens a round, you can add questions but not remove them. The type, options and version numbers of existing questions are fixed. You can still correct wording, answers, points and solutions. Correcting an answer regrades everyone. Set points to 0 to cancel a question.
 - **Results** lists every attempt and downloads as CSV. The file contains university emails, so keep it private. **Fits another version** marks a wrong answer that is right for a different student's numbers. Treat it as a reason to ask, not as proof.
 - Under **Players** you can correct a public name or hide a player from standings.
 
