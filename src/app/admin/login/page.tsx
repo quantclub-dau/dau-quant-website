@@ -5,6 +5,8 @@ import Login from "./Login";
 import Link from "next/link";
 import Brand from "@/components/Brand";
 import { Diagram } from "@/components/Diagram";
+// Reads the session, so it must never be built as a static page.
+export const dynamic = "force-dynamic";
 export default async function Page() {
   if (await member()) redirect("/admin");
   return (

@@ -24,14 +24,15 @@ The database accepts a player only when their verified email ends in `@dau.ac.in
 
 ## Prepare a round
 
-- Open **New round**, or use **Import questions from a file** to load several drafts at once. Imported rounds start as drafts, one week apart. Check every date before publishing.
+- Choose **Write a new round**. It suggests the next free week. You can also use **Import questions from a file** to load several drafts at once. Imported rounds start as drafts, one week apart. Check every date before publishing.
 - A round holds one to twelve questions, each with a written solution. Give harder questions more points, such as 20, 30 and 50.
 - You can start with one question and add more at any time while the round is open. Give students enough days for a late question. They see it when they next load the League. After the round closes, put new questions in the next round.
 - Points add up across a season, so a round with more points counts for more. Keep the weekly totals similar if every week should matter equally.
 - Answer types are a number (three attempts, worth 100%, 80% and 60%), several correct options (two attempts, 100% and 80%) and one correct option (one attempt). Numbers accept decimals and fractions.
 - **Different numbers for each student** takes one version per line, such as `n = 3 -> 7/8`. Write `{{n}}` in the question and solution. Each student always sees the same version.
 - Use **Preview question** to see the maths. Ask a second person to solve every question before it opens.
-- **Publish** shows the title, points and opening time. Titles, topics and questions stay in the database until the round opens.
+- The **Ready to publish?** list names anything still missing. Click a line to go to it. **Save draft** keeps the round private, and drafts appear under **Coming up** with their own **Publish** button.
+- **Publish round** shows the title, points and opening time. Titles, topics and questions stay in the database until the round opens.
 
 ## While a round is open and after it closes
 

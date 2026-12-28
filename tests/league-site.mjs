@@ -206,8 +206,9 @@ test(
         const item = admin
           .locator(".lq-item")
           .filter({ hasText: "Imported 1" });
-        await item.getByRole("button", { name: "Edit" }).click();
+        await item.getByRole("button", { name: /^Edit/ }).click();
         await admin.getByLabel("Round title").fill("Opening round");
+        await admin.locator("#question-1 > summary").click();
         await admin
           .getByRole("button", { name: "Preview question" })
           .first()
@@ -223,13 +224,17 @@ test(
             .slice(0, 16);
         await admin.getByLabel("Opens (IST)").fill(ist(-1));
         await admin.getByLabel("Closes (IST)").fill(ist(-2));
-        await admin.getByLabel("Publish this round").check();
-        await admin.getByRole("button", { name: "Save round" }).click();
-        await admin.getByText("The round must close after it opens.").waitFor();
+        const publish = admin.getByRole("button", { name: "Publish round" });
+        await publish.click();
+        await admin
+          .getByText(
+            "The round must close after it opens, then you can publish.",
+          )
+          .waitFor();
         await admin.getByLabel("Closes (IST)").fill(ist(5));
         await accessible(admin, "Round editor");
-        await admin.getByRole("button", { name: "Save round" }).click();
-        await admin.getByText("Saved.", { exact: true }).waitFor();
+        await publish.click();
+        await admin.getByText("“Opening round” is published.").waitFor();
         await admin
           .locator(".lq-item")
           .filter({ hasText: "Opening round" })
@@ -364,7 +369,7 @@ test(
       const edit = admin
         .locator(".lq-item")
         .filter({ hasText: "Opening round" })
-        .getByRole("button", { name: "Edit" });
+        .getByRole("button", { name: /^Edit/ });
       await edit.click();
       assert.equal(
         await admin.getByRole("button", { name: "Remove last" }).count(),
@@ -375,12 +380,12 @@ test(
       const added = admin.locator(".lq-question").nth(3);
       await added.getByLabel("Title").fill("Added later");
       await added.getByLabel("Points").fill("10");
-      await added.locator("textarea").first().fill("What is $2+2$?");
+      await added.getByLabel("Question text").fill("What is $2+2$?");
       await added.getByLabel("Answer", { exact: true }).fill("4");
-      await added.locator("textarea").last().fill("Count on two.");
+      await added.getByLabel("Solution").fill("Count on two.");
       admin.once("dialog", (d) => d.accept());
-      await admin.getByRole("button", { name: "Save round" }).click();
-      await admin.getByText("Saved.", { exact: true }).waitFor();
+      await admin.getByRole("button", { name: "Save changes" }).click();
+      await admin.getByText("“Opening round” is updated.").waitFor();
       await student.reload();
       await student.getByText("1 question left to answer").waitFor();
       await accessible(student, "Round with an added question");
@@ -429,7 +434,7 @@ test(
       await admin
         .locator(".lq-item")
         .filter({ hasText: "Opening round" })
-        .getByRole("button", { name: "Edit" })
+        .getByRole("button", { name: /^Edit/ })
         .click();
       await admin.getByText("It has closed, so put new questions").waitFor();
       assert.equal(
@@ -437,8 +442,8 @@ test(
         0,
       );
       admin.once("dialog", (d) => d.accept());
-      await admin.getByRole("button", { name: "Save round" }).click();
-      await admin.getByText("Saved.", { exact: true }).waitFor();
+      await admin.getByRole("button", { name: "Save changes" }).click();
+      await admin.getByText("“Opening round” is updated.").waitFor();
       await visitor.goto("/problems");
       await visitor.getByText("4 of 4 results").waitFor();
       await accessible(visitor, "Problem bank with League questions");

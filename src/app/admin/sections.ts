@@ -12,20 +12,46 @@ export const sections = {
   settings: "site_settings",
 } as const;
 export type Section = keyof typeof sections;
-// The order and grouping of the editor menu.
-export const areas: Record<string, string[]> = {
-  Today: ["overview"],
-  Compete: ["league", "coding", "problems"],
-  Publish: ["sessions", "photos", "research", "radar", "announcements"],
-  Learn: ["resources", "roadmaps", "readings"],
-  Club: ["team", "settings", "activity", "access"],
+// The coordinator menu. An entry with several pages opens the first one and shows the rest as tabs.
+export const areas: { label: string; entries: [string, ...string[]][] }[] = [
+  { label: "Home", entries: [["overview"]] },
+  {
+    label: "Content",
+    entries: [
+      ["league", "coding"],
+      ["problems"],
+      ["sessions", "photos"],
+      ["research"],
+      ["radar"],
+      ["resources", "roadmaps", "readings"],
+    ],
+  },
+  {
+    label: "Club",
+    entries: [
+      ["announcements"],
+      ["team"],
+      ["settings"],
+      ["activity"],
+      ["access"],
+    ],
+  },
+];
+const areaNames: Record<string, string> = {
+  overview: "Admin home",
+  league: "Quant League",
+  coding: "Coding board",
+  readings: "Step readings",
+  activity: "History",
 };
 export const areaName = (key: string) =>
-  key === "league"
-    ? "Quant League"
-    : key === "coding"
-      ? "Coding board"
-      : key.replace(/^./, (c) => c.toUpperCase());
+  areaNames[key] ?? key.replace(/^./, (c) => c.toUpperCase());
+export type MenuGroup = {
+  label: string;
+  links: { name: string; href: string; tabs: string[] }[];
+};
+export const adminPath = (key: string) =>
+  key === "overview" ? "/admin" : "/admin/" + key;
 export function isSection(k: string): k is Section {
   return Object.hasOwn(sections, k);
 }

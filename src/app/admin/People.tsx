@@ -14,16 +14,25 @@ export type Activity = {
   recoverable: boolean;
 };
 type Person = { email: string; full_name: string; role: Role };
+const can: Record<Role, string> = {
+  super_admin: "Everything, including this page.",
+  convener: "Write, review and publish everything on the site.",
+  editor: "Write, review and publish everything on the site.",
+  core_member:
+    "Draft problems, resources, sessions and articles. An editor publishes them.",
+  contributor: "Draft articles. An editor publishes them.",
+};
 export function Access({ people, email }: { people: Person[]; email: string }) {
   const [busy, start] = useTransition(),
     [message, show] = useState(""),
+    [chosen, choose] = useState<Role>("contributor"),
     router = useRouter();
   function change(name: string, address: string, role: string) {
     if (
       !confirm(
         role === "revoke"
-          ? "Revoke access for " + address + "?"
-          : "Set " + address + " to " + readable(role) + "?",
+          ? "Remove " + name + "? They can no longer open the admin area."
+          : "Make " + address + " a " + readable(role).toLowerCase() + "?",
       )
     )
       return;
@@ -39,23 +48,11 @@ export function Access({ people, email }: { people: Person[]; email: string }) {
   }
   return (
     <section>
+      <h2>Add a person</h2>
       <p>
-        Use the email on the person’s verified Supabase account. Adding it here
-        does not send an invitation.
+        Enter the Google account they sign in with. No email is sent, so tell
+        them to open this site’s address followed by /admin.
       </p>
-      <details className="my-5">
-        <summary>What can each role do?</summary>
-        <div className="prose">
-          <p>
-            Contributors can submit their own articles. Core members can also
-            draft sessions, resources and problems. Neither can publish.
-          </p>
-          <p>
-            Editors and conveners manage content and review drafts. Super admins
-            can also manage access for other people.
-          </p>
-        </div>
-      </details>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -73,12 +70,16 @@ export function Access({ people, email }: { people: Person[]; email: string }) {
             <input name="name" required maxLength={120} />
           </label>
           <label>
-            Account email
+            Google account email
             <input required type="email" name="email" />
           </label>
           <label>
             Role
-            <select name="role" defaultValue="contributor">
+            <select
+              name="role"
+              value={chosen}
+              onChange={(e) => choose(e.target.value as Role)}
+            >
               {roles.map((r) => (
                 <option key={r} value={r}>
                   {readable(r)}
@@ -87,16 +88,21 @@ export function Access({ people, email }: { people: Person[]; email: string }) {
             </select>
           </label>
           <button className="btn primary">
-            {busy ? "Saving…" : "Add or update access"}
+            {busy ? "Saving…" : "Give access"}
           </button>
         </fieldset>
+        <p>
+          {readable(chosen)}: {can[chosen]}
+        </p>
       </form>
       <p role="status">{message}</p>
+      <h2 className="mt-8">People with access</h2>
       {people.map((p) => (
         <div className="ledger-row" key={p.email}>
           <div>
             <strong>{p.full_name}</strong>
             <small>{p.email}</small>
+            <small>{can[p.role]}</small>
           </div>
           {p.email.toLowerCase() === email.toLowerCase() ? (
             <span className="badge">{readable(p.role)}, you</span>
@@ -119,7 +125,7 @@ export function Access({ people, email }: { people: Person[]; email: string }) {
                 disabled={busy}
                 onClick={() => change(p.full_name, p.email, "revoke")}
               >
-                Revoke
+                Remove
               </button>
             </div>
           )}

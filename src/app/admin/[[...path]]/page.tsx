@@ -14,7 +14,8 @@ import {
   type Section,
 } from "../sections";
 import Shell from "../Shell";
-import Editor, { type Field } from "../Editor";
+import Editor from "../Editor";
+import type { Field } from "../EntryForm";
 import { Management, type Account } from "../Overview";
 import { z } from "zod";
 
@@ -23,7 +24,7 @@ export default async function Dashboard({
   searchParams,
 }: {
   params: Promise<{ path?: string[] }>;
-  searchParams: Promise<{ new?: string; view?: string }>;
+  searchParams: Promise<{ view?: string }>;
 }) {
   const account = await member();
   if (!account) redirect("/admin/login");
@@ -42,12 +43,7 @@ export default async function Dashboard({
       ) : name === "coding" ? (
         <LeagueAdmin db={account.db} />
       ) : isSection(name) ? (
-        <Content
-          account={account}
-          name={name}
-          create={query.new === "1"}
-          review={query.view === "review"}
-        />
+        <Content account={account} name={name} />
       ) : (
         <Management
           account={account}
@@ -69,17 +65,7 @@ async function League({ db }: { db: Account["db"] }) {
     );
   return <Rounds data={adminSchema.parse(data)} />;
 }
-async function Content({
-  account,
-  name,
-  create,
-  review,
-}: {
-  account: Account;
-  name: Section;
-  create: boolean;
-  review: boolean;
-}) {
+async function Content({ account, name }: { account: Account; name: Section }) {
   const { db, user, role } = account;
   const writer = !canPublish(role);
   const table = sections[name];
@@ -104,7 +90,7 @@ async function Content({
   ]);
   if (records.error || choices.some((c) => c.error))
     throw Error("Unable to load editor");
-  if (table === "site_settings")
+  if (name === "settings" || table === "site_settings")
     return (
       <Settings
         existing={records.data.map((r) => r.key)}
@@ -134,16 +120,16 @@ async function Content({
         key,
         type: String(prop.type),
         options: prop.enum as string[] | undefined,
-        required: !schema.isOptional(),
+        // An empty list is allowed unless the schema asks for at least one item.
+        required:
+          !schema.isOptional() && (prop.type !== "array" || !!prop.minItems),
         choices: choices[ref]?.data ?? undefined,
       };
     });
   return (
     <Editor
-      key={name + String(create) + String(review)}
+      key={name}
       writer={writer}
-      create={create}
-      review={review}
       fields={fields}
       section={name}
       rows={records.data}

@@ -4,14 +4,20 @@ import { useRouter } from "next/navigation";
 import { save } from "./actions";
 import { readable, type Catalog } from "@/lib/schema";
 const names = {
-  hero: "Homepage",
-  about: "About and joining",
-  social_links: "Contact and social links",
-  navigation: "Navigation",
-  workbench: "Workbench",
-  league: "Quant League",
-  telemetry: "Market data",
-  marquee_items: "Subjects",
+  hero: ["Homepage", "The heading, introduction and buttons at the top"],
+  about: ["About and joining", "The text on the About page"],
+  social_links: [
+    "Contact and social links",
+    "Shown on the About page and in the footer",
+  ],
+  league: ["Quant League", "Show or hide the Codeforces coding board"],
+  marquee_items: ["Subjects", "The list of topics on the homepage"],
+  navigation: ["Navigation", "The names in the top menu"],
+  workbench: [
+    "Workbench",
+    "What the interactive panel on the homepage starts with",
+  ],
+  telemetry: ["Market data", "Delayed prices, if a provider is connected"],
 };
 const social = {
   email: "Public email",
@@ -53,7 +59,12 @@ export default function Settings({
           key === "social_links" ? Object.keys(social) : Object.keys(data);
         return (
           <details key={key} onToggle={() => show("")}>
-            <summary>{names[key]}</summary>
+            <summary>
+              <span>
+                <span>{names[key][0]}</span>
+                <small>{names[key][1]}</small>
+              </span>
+            </summary>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -82,7 +93,7 @@ export default function Settings({
                       { key, value_json: value },
                       existing.includes(key) ? "update" : "create",
                     );
-                    show(error || "Saved.");
+                    show(error || "Saved. It’s on the site now.");
                     if (!error) router.refresh();
                   } catch {
                     show("Couldn’t save. Please retry.");
