@@ -46,7 +46,13 @@ function number(s: string) {
   if (parts.length > 2 || parts.some((p) => !p.trim())) return NaN;
   return +parts[0] / Number(parts[1] ?? 1);
 }
-export function Answer({ answer }: { answer: string }) {
+export function Answer({
+  answer,
+  tolerance = 0,
+}: {
+  answer: string;
+  tolerance?: number;
+}) {
   const [feedback, set] = useState("");
   return (
     <form
@@ -56,7 +62,7 @@ export function Answer({ answer }: { answer: string }) {
         const v = String(new FormData(e.currentTarget).get("answer")).trim();
         set(
           v.toLowerCase() === answer.trim().toLowerCase() ||
-            Math.abs(number(v) - number(answer)) < 0.00001
+            Math.abs(number(v) - number(answer)) < tolerance + 0.00001
             ? "Correct!"
             : "Try again or open the hint.",
         );
@@ -81,15 +87,17 @@ export function Answer({ answer }: { answer: string }) {
 export function Practice({
   id,
   answer,
+  tolerance,
 }: {
   id: string;
   answer?: string | null;
+  tolerance?: number;
 }) {
   const { marks, toggle, offline } = usePractice();
   const mark = marks[id];
   return (
     <section className="practice">
-      {answer && <Answer answer={answer} />}
+      {answer && <Answer answer={answer} tolerance={tolerance} />}
       <div className="actions">
         <button
           className="btn small"

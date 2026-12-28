@@ -1044,7 +1044,8 @@ input[type="range"]::-moz-range-thumb {
   font-size: 14px;
 }
 .legal-note a,
-.lg-form small a {
+.lg-form small a,
+.source small a {
   color: var(--mint);
   text-decoration: underline;
   text-underline-offset: 3px;

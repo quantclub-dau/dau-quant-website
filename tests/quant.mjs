@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { clubDatabase, hours, weekly } from "./club-db.mjs";
+import { closedQuestions } from "../src/lib/closed-questions.ts";
 
 test("Weekly League rules hold in the database", async (t) => {
   const { db, as, call, person } = await clubDatabase();
@@ -561,5 +562,55 @@ test("Weekly League rules hold in the database", async (t) => {
       (await call(asha, "quant_save", { doc: grown }).catch((e) => e)).code,
       "42501",
     );
+  });
+
+  await t.test("closed questions join the problem bank", async () => {
+    const visitor = {
+      rpc: async (name, args) => ({ data: await call(null, name, args) }),
+    };
+    const slug = "test-bank";
+    const [first, second, third] = weekly().questions;
+    const save = (extra) =>
+      call(admin, "quant_save", {
+        doc: weekly({
+          slug,
+          title: "Bank round",
+          season: "Bank season",
+          questions: [
+            {
+              ...first,
+              topic: "Expected value",
+              statement_md: "Roll {{n}} dice.",
+              variants: [
+                { values: { n: "2" }, answer: "1/6" },
+                { values: { n: "3" }, answer: "1/9" },
+              ],
+            },
+            second,
+            { ...third, points: 0 },
+          ],
+          ...extra,
+        }),
+      });
+    const { id } = await save();
+    const mine = async () =>
+      (await closedQuestions(visitor)).filter((q) => q.round.slug === slug);
+    assert.deepEqual(await mine(), [], "an open round stays out");
+    await shift(slug, -3, -1);
+    const bank = await mine();
+    assert.deepEqual(
+      bank.map((q) => [q.slug, q.topic, q.difficulty, q.quick_answer]),
+      [
+        ["league-test-bank-1", "expected_value", "easy", "1/6"],
+        ["league-test-bank-2", "probability", "medium", null],
+      ],
+    );
+    assert.equal(bank[0].statement_md, "Roll 2 dice.");
+    assert.match(bank[1].statement_md, /\*\*A\.\*\* 1[\s\S]*\*\*C\.\*\* 4/);
+    assert.match(bank[1].solution_md, /^\*\*Answer: B, C\*\*/);
+    await db.query("update quant_rounds set published=false where id=$1", [id]);
+    assert.deepEqual(await mine(), [], "an unpublished round leaves");
+    const missing = { rpc: async () => ({ error: { code: "PGRST202" } }) };
+    assert.deepEqual(await closedQuestions(missing), []);
   });
 });
