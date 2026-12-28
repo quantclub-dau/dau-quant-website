@@ -14,7 +14,7 @@ The public pages support the planned paths including session, research and probl
 
 ## Optional connected setup
 
-1. In a fresh club-managed Supabase project, review and apply `supabase/migrations/0001_initial_schema.sql` followed by `supabase/migrations/0002_coordinators.sql`, `supabase/migrations/0003_quant_league.sql` and `supabase/migrations/0004_league_discovery.sql`. For an existing installation, review the changes and apply only missing migrations. See [launch and access setup](launch.md) for the first super admin.
+1. In a fresh club-managed Supabase project, review and apply every file in `supabase/migrations` in number order. For an existing installation, review the changes and apply only missing migrations. See [launch and access setup](launch.md) for the first super admin.
 2. Optionally import `supabase/seed.sql`. Recreate it with `npm run seed` using UTF-8. The seed skips conflicting rows. It creates no accounts or fabricated club records.
 3. Copy .env.example to .env.local and fill the Supabase URL and public anonymous key together. Leave secrets out of Git. When configured, the public site reads published rows with the anonymous key. Missing collection records stay empty. Missing settings fall back to the starter defaults. The service role key is restricted to the protected Radar and Quant League jobs.
 4. Configure email and optionally Google sign-in in Supabase, authorize the site’s /admin/callback URL and provision a verified coordinator account. Add its lowercase email, name and role to admin_users using the database dashboard. Sign in at /admin. Email links must be opened in the same browser. Test access with a non-admin account as well.
