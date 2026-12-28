@@ -259,7 +259,7 @@ function Review({ q, played }: { q: Prepared; played: boolean }) {
         </p>
       )}
       {!played && q.kind === "number" && (
-        <Answer key={q.id} answer={String(q.answer)} />
+        <Answer key={q.id} answer={String(q.answer)} tolerance={q.tolerance} />
       )}
       {q.kind !== "number" && (
         <ul className="lg-options">

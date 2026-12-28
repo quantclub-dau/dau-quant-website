@@ -22,7 +22,7 @@ export default async function Page({
             problem: p.code,
             title: p.title,
             href: "/problems/" + p.slug,
-            meta: p.code,
+            meta: p.round ? "Quant League" : p.code,
             fields: {
               Topic: [readable(p.topic)],
               Difficulty: [readable(p.difficulty)],

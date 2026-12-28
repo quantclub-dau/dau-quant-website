@@ -354,6 +354,8 @@ test(
       },
     );
     await step("a question can be added while students play", async () => {
+      await visitor.goto("/problems");
+      assert.doesNotMatch(await visitor.content(), /Two dice|Pick every one/);
       await student.goto("/league");
       await student
         .getByText("You’ve answered every question so far")
@@ -422,6 +424,38 @@ test(
         await accessible(student, "Own season");
       },
     );
+    await step("closed questions join the problem bank", async () => {
+      await admin.goto("/admin/league");
+      await admin
+        .locator(".lq-item")
+        .filter({ hasText: "Opening round" })
+        .getByRole("button", { name: "Edit" })
+        .click();
+      await admin.getByText("It has closed, so put new questions").waitFor();
+      assert.equal(
+        await admin.getByRole("button", { name: "Add question" }).count(),
+        0,
+      );
+      admin.once("dialog", (d) => d.accept());
+      await admin.getByRole("button", { name: "Save round" }).click();
+      await admin.getByText("Saved.", { exact: true }).waitFor();
+      await visitor.goto("/problems");
+      await visitor.getByText("4 of 4 results").waitFor();
+      await accessible(visitor, "Problem bank with League questions");
+      await visitor
+        .getByRole("link", { name: /Two dice/ })
+        .last()
+        .click();
+      await visitor.getByRole("heading", { name: "Two dice" }).waitFor();
+      await visitor.getByLabel("Your answer").fill("0.1667");
+      await visitor.getByRole("button", { name: "Check" }).click();
+      await visitor.getByText("Correct!").waitFor();
+      await accessible(visitor, "League question in the bank");
+      await visitor.getByRole("link", { name: "Opening round" }).click();
+      await visitor
+        .getByRole("heading", { name: "How the round went" })
+        .waitFor();
+    });
     await step(
       "the final needs the room code and names a champion",
       async () => {

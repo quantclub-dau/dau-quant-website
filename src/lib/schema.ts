@@ -179,7 +179,16 @@ export const tables = {
 export type Rows = {
   [K in keyof typeof tables]: z.infer<(typeof tables)[K]>[];
 };
-export type Catalog = Omit<Rows, "roadmap_step_resources" | "roadmap_steps"> & {
+// A closed League question joins the problem bank with the round it came from.
+export type Problem = Rows["problems"][number] & {
+  tolerance?: number;
+  round?: { title: string; slug: string };
+};
+export type Catalog = Omit<
+  Rows,
+  "roadmap_step_resources" | "roadmap_steps" | "problems"
+> & {
+  problems: Problem[];
   roadmap_steps: (Rows["roadmap_steps"][number] & { links: string[] })[];
   settings: z.infer<ReturnType<typeof settingsSchema>>;
 };

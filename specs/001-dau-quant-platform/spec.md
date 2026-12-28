@@ -193,6 +193,8 @@ A DAU student signs in with a verified `@dau.ac.in` account, chooses a public na
 - **LG-012**: `/privacy` and `/terms` describe the stored data and rules. Update them with any change to sign-in, storage or backups.
 - **LG-013**: A round holds one to twelve questions. Coordinators can add questions until it closes, but cannot remove one after a student opens the round.
 
+- **LG-014**: Questions from closed, published rounds appear in the problem bank within five minutes. Cancelled questions stay out, and unpublishing a round removes its questions. Nothing is copied, so corrections carry over.
+
 ## Coding board
 The Codeforces standings live at `/league/coding` and stay separate from the weekly League. They are hidden by default so students see one League. A publishing coordinator can show them from Settings. While hidden, the address and older `/league` links open the weekly League.
 

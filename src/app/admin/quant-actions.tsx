@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import type { ReactNode } from "react";
 import { clubAdmin } from "@/lib/admin";
@@ -30,6 +30,9 @@ async function ask(name: string, args: object): Promise<Result> {
     return { error: "Couldn’t save. Check your connection and try again." };
   revalidatePath("/admin/league");
   revalidatePath("/league", "layout");
+  // Closed rounds also appear in the problem bank.
+  revalidateTag("league-problems");
+  revalidatePath("/problems", "layout");
   return answer.parse(data);
 }
 function explain(error: z.ZodError) {

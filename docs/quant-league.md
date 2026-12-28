@@ -40,6 +40,8 @@ The database accepts a player only when their verified email ends in `@dau.ac.in
 - **Results** lists every attempt and downloads as CSV. The file contains university emails, so keep it private. **Fits another version** marks a wrong answer that is right for a different student's numbers. Treat it as a reason to ask, not as proof.
 - Under **Players** you can correct a public name or hide a player from standings.
 
+- After a published round closes, its questions join the problem bank by themselves, usually within five minutes. Questions worth up to 20 points are listed as easy, under 50 as medium and the rest as hard. Problems shows the first version of a question that has different numbers for each student. Corrections carry over. Unpublish a round, such as a trial, to take its questions out. A question with 0 points stays out.
+
 ## Season and final
 
 A season is every round with the same season name. Each player's best three quarters of the weekly rounds count, rounded up. Equal points share a place, and time is never compared.

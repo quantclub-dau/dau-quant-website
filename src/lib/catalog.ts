@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import local from "@/data/catalog.json";
 import {
@@ -7,6 +8,7 @@ import {
   type SearchHit,
   readable,
 } from "./schema";
+import { closedQuestions } from "./closed-questions";
 export const configured = Boolean(
   process.env.NEXT_PUBLIC_SUPABASE_URL &&
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
@@ -81,6 +83,12 @@ async function readDatabase() {
     })),
   };
 }
+// Shared between pages, because every page lists problems in its search box.
+const leagueProblems = unstable_cache(
+  () => closedQuestions(publicClient()),
+  ["league-problems", process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""],
+  { revalidate: 300, tags: ["league-problems"] },
+);
 export const catalog = cache(async (): Promise<Catalog> => {
   if (
     !configured &&
@@ -88,9 +96,15 @@ export const catalog = cache(async (): Promise<Catalog> => {
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
   )
     throw new Error("Incomplete catalog configuration");
-  const data = configured ? await readDatabase() : local;
+  const [data, league] = configured
+    ? await Promise.all([
+        readDatabase(),
+        // Trouble in the League never takes the rest of the site down.
+        leagueProblems().catch(() => []),
+      ])
+    : [local, []];
   const parsed = catalogSchema.parse(data) as Catalog;
-  parsed.problems = parsed.problems.filter((p) => p.published);
+  parsed.problems = [...league, ...parsed.problems.filter((p) => p.published)];
   parsed.resources = parsed.resources.filter((r) => r.published);
   parsed.sessions = parsed.sessions.filter((r) => r.published);
   parsed.blog_posts = parsed.blog_posts.filter(
@@ -109,7 +123,7 @@ export function searchIndex(c: Catalog): SearchHit[] {
     ...c.problems.map((p) => ({
       type: "problem",
       title: p.title,
-      subtitle: p.code + " · " + readable(p.topic),
+      subtitle: (p.round ? "Quant League" : p.code) + " · " + readable(p.topic),
       href: "/problems/" + p.slug,
     })),
     ...c.resources.map((r) => ({

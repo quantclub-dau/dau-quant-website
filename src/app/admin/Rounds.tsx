@@ -490,7 +490,8 @@ function RoundEditor({
         </div>
         <p>
           A published round shows its title and opening time. Questions stay
-          hidden until it opens.
+          hidden until it opens. After it closes, they join the problem bank by
+          themselves. Unpublish the round to take them out.
         </p>
         <div className="save-bar">
           <p role={error ? "alert" : "status"}>

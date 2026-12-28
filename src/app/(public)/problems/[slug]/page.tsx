@@ -41,13 +41,24 @@ export default async function Page({ params }: Props) {
               {topic}
             </Link>
             <Level value={readable(p.difficulty)} />
-            <span className="code">{p.code}</span>
+            {!p.round && <span className="code">{p.code}</span>}
           </p>
           <div className="statement">
             <MathText>{p.statement_md}</MathText>
           </div>
           <div className="line source">
-            <small>{p.source_credit}</small>
+            <small>
+              {p.round ? (
+                <>
+                  From the Quant League round{" "}
+                  <Link href={"/league/" + p.round.slug}>
+                    {p.round.title}
+                  </Link>
+                </>
+              ) : (
+                p.source_credit
+              )}
+            </small>
             <CopyText text={p.statement_md} />
           </div>
           {p.hint_md && (
@@ -63,7 +74,12 @@ export default async function Page({ params }: Props) {
         </div>
         <aside className="solve-side">
           <Figure topic={p.topic} />
-          <Practice key={p.code} id={p.code} answer={p.quick_answer} />
+          <Practice
+            key={p.code}
+            id={p.code}
+            answer={p.quick_answer}
+            tolerance={p.tolerance}
+          />
           {related.length > 0 && (
             <nav className="related" aria-label={"More " + topic}>
               <strong>More {topic.toLowerCase()}</strong>
