@@ -1064,3 +1064,43 @@ input[type="range"]::-moz-range-thumb {
     font-size: 11px;
   }
 }
+
+.admin-menu {
+  position: relative;
+}
+.admin-menu [aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.admin-menu nav:not([hidden]) {
+  position: absolute;
+  top: calc(100% + 26px);
+  right: 0;
+  width: 420px;
+  columns: 2;
+  column-gap: 20px;
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 20px 40px #0004;
+}
+.admin-menu nav > div {
+  break-inside: avoid;
+  padding-bottom: 14px;
+}
+.admin-menu small {
+  display: block;
+  padding: 0 10px 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.admin-menu nav a {
+  display: block;
+  padding: 9px 10px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.admin-menu nav a:hover {
+  background: var(--line);
+}

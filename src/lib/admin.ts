@@ -23,7 +23,7 @@ export async function authClient() {
     },
   );
 }
-import { canPublish, roles } from "@/app/admin/sections";
+import { areas, canOpen, canPublish, roles } from "@/app/admin/sections";
 import { z } from "zod";
 export async function member() {
   if (!configured) return null;
@@ -47,3 +47,17 @@ export const codingBoard = cache(
     );
   },
 );
+// The sections this account can open. The coding board keeps its address but leaves
+// the menu while visitors can't see it.
+export async function adminMenu(
+  { db, role }: NonNullable<Awaited<ReturnType<typeof member>>>,
+  current?: string,
+) {
+  const coding = current === "coding" || (await codingBoard(db));
+  return Object.entries(areas)
+    .map(([label, keys]) => ({
+      label,
+      keys: keys.filter((k) => canOpen(role, k) && (k !== "coding" || coding)),
+    }))
+    .filter((g) => g.keys.length);
+}

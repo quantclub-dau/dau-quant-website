@@ -128,6 +128,14 @@ test("Mobile touch portrait viewer", async ({ browser, baseURL }) => {
   await expect(page.getByLabel("Answer")).toBeFocused();
   await context.close();
 });
+test("Get involved leads to League sign-in", async ({ page }) => {
+  await page.goto("/about#join");
+  const join = page.locator("#join");
+  await expect(join.getByText("Email to join")).toHaveCount(0);
+  await join.getByRole("link", { name: "Join the Quant League" }).click();
+  await expect(page).toHaveURL(/\/league$/);
+  await expect(page.locator("h1")).toHaveText("Quant League");
+});
 test("Sitemap, content, access guards and fallback", async ({ request }) => {
   for (const path of ["/api/cron/ingest-radar", "/api/admin/cloudinary-delete"])
     expect((await request.post(path)).status()).toBe(401);
