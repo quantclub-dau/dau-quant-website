@@ -145,7 +145,11 @@ test("Weekly League rules hold in the database", async (t) => {
     const save = (doc) => call(admin, "quant_save", { doc });
     const q = weekly().questions;
     for (const [doc, why] of [
-      [weekly({ questions: q.slice(0, 2) }), /exactly three/],
+      [weekly({ questions: [] }), /Add a question/],
+      [
+        weekly({ questions: Array.from({ length: 13 }, () => q[0]) }),
+        /up to 12/,
+      ],
       [weekly({ closes_at: hours(-2) }), /close after/],
       [weekly({ kind: "final", code: " " }), /room code/],
       [
@@ -317,7 +321,7 @@ test("Weekly League rules hold in the database", async (t) => {
             },
           })
         ).error,
-        /fixed/,
+        /not remove/,
       );
       const edit = (n, change) => ({
         ...doc,
@@ -493,4 +497,69 @@ test("Weekly League rules hold in the database", async (t) => {
       );
     },
   );
+
+  await t.test("questions can be added until a round closes", async () => {
+    const slug = "test-growing";
+    const save = (doc) => call(admin, "quant_save", { doc });
+    const base = weekly().questions;
+    const made = await save(
+      weekly({ slug, season: "Growing season", questions: [base[0]] }),
+    );
+    assert.ok(made.id, made.error);
+    const saved = async () =>
+      (await call(admin, "quant_admin")).rounds.find((r) => r.id === made.id);
+    const read = async () => (await round(asha, slug)).questions;
+    await enter(asha, slug);
+    const [first] = await read();
+    await submit(asha, first.id, "1/6");
+    // A new question joins without touching the answer already given.
+    const doc = await saved();
+    const more = await save({ ...doc, questions: [...doc.questions, base[2]] });
+    assert.ok(more.id, more.error);
+    let now = await read();
+    assert.deepEqual(
+      now.map((q) => [q.title, q.mine.length]),
+      [
+        ["Two dice", 1],
+        ["One choice", 0],
+      ],
+    );
+    assert.equal(now[0].id, first.id);
+    assert.equal((await submit(asha, now[1].id, [1])).earned, 50);
+    // Swapping a seen question for a new one is still a removal.
+    const grown = await saved();
+    assert.match(
+      (await save({ ...grown, questions: [grown.questions[0], base[1]] }))
+        .error,
+      /not remove/,
+    );
+    assert.match(
+      (
+        await save({
+          ...grown,
+          questions: [...grown.questions, { ...base[1], solution_md: "" }],
+        })
+      ).error,
+      /Question 3 needs a written/,
+    );
+    assert.equal((await read()).length, 2);
+    // Moving the closing time in the same save does not get around the rule.
+    await shift(slug, -3, -1);
+    const closed = await saved();
+    assert.match(
+      (
+        await save({
+          ...closed,
+          closes_at: hours(5),
+          questions: [...closed.questions, base[1]],
+        })
+      ).error,
+      /has closed/,
+    );
+    assert.ok((await save({ ...closed, title: "Renamed" })).id);
+    assert.equal(
+      (await call(asha, "quant_save", { doc: grown }).catch((e) => e)).code,
+      "42501",
+    );
+  });
 });

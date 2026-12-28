@@ -97,21 +97,32 @@ export function Calibration({ points }: { points: Me["calibration"] }) {
     </figure>
   );
 }
-export function Spread({ scores, own }: { scores: number[]; own?: number }) {
-  const bins = Array.from({ length: 10 }, (_, i) => ({
-    from: i * 10,
-    to: i === 9 ? 100 : i * 10 + 9,
-    count: scores.filter((s) => Math.min(9, Math.floor(s / 10)) === i).length,
+export function Spread({
+  scores,
+  own,
+  max,
+}: {
+  scores: number[];
+  own?: number;
+  max: number;
+}) {
+  // About ten bars for any number of questions. The last one includes full marks.
+  const step =
+    max <= 100 ? Math.max(1, Math.ceil(max / 10)) : 5 * Math.ceil(max / 50);
+  const size = Math.max(1, Math.ceil(max / step));
+  const bin = (s: number) => Math.min(size - 1, Math.floor(s / step));
+  const bins = Array.from({ length: size }, (_, i) => ({
+    from: i * step,
+    to: i === size - 1 ? max : (i + 1) * step - 1,
+    count: scores.filter((s) => bin(s) === i).length,
   }));
   const top = Math.max(1, ...bins.map((b) => b.count));
   const mean = scores.reduce((a, b) => a + b, 0) / scores.length;
   return (
     <figure className="lg-spread">
       <div>
-        {bins.map((b) => {
-          const here =
-            own !== undefined &&
-            Math.min(9, Math.floor(own / 10)) * 10 === b.from;
+        {bins.map((b, i) => {
+          const here = own !== undefined && bin(own) === i;
           return (
             <span
               key={b.from}
@@ -120,7 +131,7 @@ export function Spread({ scores, own }: { scores: number[]; own?: number }) {
             >
               <b>{b.count || ""}</b>
               <i style={{ height: (100 * b.count) / top + "%" }} />
-              <small>{b.from === 90 ? "90+" : b.from}</small>
+              <small>{b.from + (i === size - 1 ? "+" : "")}</small>
               <span className="sr-only">
                 {b.from} to {b.to} points: {b.count}
               </span>

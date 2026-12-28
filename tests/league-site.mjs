@@ -353,6 +353,39 @@ test(
         await admin.getByText("Player saved.").waitFor();
       },
     );
+    await step("a question can be added while students play", async () => {
+      await student.goto("/league");
+      await student
+        .getByText("You’ve answered every question so far")
+        .waitFor();
+      await admin.goto("/admin/league");
+      const edit = admin
+        .locator(".lq-item")
+        .filter({ hasText: "Opening round" })
+        .getByRole("button", { name: "Edit" });
+      await edit.click();
+      assert.equal(
+        await admin.getByRole("button", { name: "Remove last" }).count(),
+        0,
+      );
+      await admin.getByRole("button", { name: "Add question" }).click();
+      await admin.getByRole("button", { name: "Remove last" }).waitFor();
+      const added = admin.locator(".lq-question").nth(3);
+      await added.getByLabel("Title").fill("Added later");
+      await added.getByLabel("Points").fill("10");
+      await added.locator("textarea").first().fill("What is $2+2$?");
+      await added.getByLabel("Answer", { exact: true }).fill("4");
+      await added.locator("textarea").last().fill("Count on two.");
+      admin.once("dialog", (d) => d.accept());
+      await admin.getByRole("button", { name: "Save round" }).click();
+      await admin.getByText("Saved.", { exact: true }).waitFor();
+      await student.reload();
+      await student.getByText("1 question left to answer").waitFor();
+      await accessible(student, "Round with an added question");
+      await student.getByRole("link", { name: "Continue the round" }).click();
+      await student.getByRole("heading", { name: "Added later" }).waitFor();
+      await student.getByText("of 110").waitFor();
+    });
     await step(
       "closing the round opens standings and solutions to everyone",
       async () => {

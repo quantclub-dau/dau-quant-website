@@ -121,7 +121,11 @@ export default async function Round({ params }: Props) {
         <section className="lg-results">
           <h2>How the round went</h2>
           <div>
-            <Spread scores={table.map((r) => r.total)} own={own?.points} />
+            <Spread
+              scores={table.map((r) => r.total)}
+              own={own?.points}
+              max={(round.questions ?? []).reduce((n, q) => n + q.points, 0)}
+            />
             <ol>
               {table.slice(0, 10).map((r) => (
                 <li

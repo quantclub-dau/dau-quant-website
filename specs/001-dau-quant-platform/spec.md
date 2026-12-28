@@ -177,7 +177,7 @@ On public pages, a signed-in coordinator sees an Admin menu in the top bar in pl
 An authenticated lead sees attention items first, with pending Radar, draft submissions, upcoming sessions and scheduled articles. A super admin can manage the allowlist without granting access to themself. Editors and conveners publish content. A contributor can draft articles and a core member can also draft problems, resources and sessions. They can submit only their own work for review. Editors can return submissions to the author. Keep review authors private. Log changes and allow recovery of deleted content. Support multi-file gallery uploads. Public readers see published counts, a branching track map and highlighted code. Collect visitor metrics only if explicitly enabled on the host.
 
 ## Weekly League
-A DAU student signs in with a verified `@dau.ac.in` account, chooses a public name and answers three questions a week worth 20, 30 and 50 points. Visitors see round titles, standings and closed rounds without signing in.
+A DAU student signs in with a verified `@dau.ac.in` account, chooses a public name and answers the weekly questions. Visitors see round titles, standings and closed rounds without signing in.
 
 - **LG-001**: Only verified `@dau.ac.in` accounts and coordinators can enter. Coordinators who can read answers are never ranked.
 - **LG-002**: The database decides eligibility, opening and closing times, attempts and marks. No answer, solution or unopened question reaches a browser early.
@@ -191,6 +191,7 @@ A DAU student signs in with a verified `@dau.ac.in` account, chooses a public na
 - **LG-010**: The site works before the League migration is applied and shows an empty League.
 - **LG-011**: The two-minute drill gives everyone the same daily set. It stores scores on the device and never affects the League.
 - **LG-012**: `/privacy` and `/terms` describe the stored data and rules. Update them with any change to sign-in, storage or backups.
+- **LG-013**: A round holds one to twelve questions. Coordinators can add questions until it closes, but cannot remove one after a student opens the round.
 
 ## Coding board
 The Codeforces standings live at `/league/coding` and stay separate from the weekly League. They are hidden by default so students see one League. A publishing coordinator can show them from Settings. While hidden, the address and older `/league` links open the weekly League.

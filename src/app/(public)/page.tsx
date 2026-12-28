@@ -129,7 +129,7 @@ export default async function Home() {
           <h2>Around the club</h2>
           <div className="around">
             {[
-              ["League", "Three questions a week and a season table"],
+              ["League", "Weekly questions and a season table"],
               ["Sessions", "Workshops, talks and their slides"],
               ["Radar", "Contest and internship deadlines"],
               ["Resources", "Books and courses by level"],

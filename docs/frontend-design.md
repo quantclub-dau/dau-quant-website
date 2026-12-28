@@ -28,7 +28,7 @@ The trial used this prompt.
 The coordinator’s first question is what needs review today. A metrics grid would put totals above urgent decisions. The selected layout starts with linked review counts and a chronological agenda, with a narrow directory beside it on desktop and a section chooser above it on phones. Use the existing mint ink, dark and light surfaces, hairlines and monospaced dates. Public visitors compare the first assignment in each track before starting. Keep the math hero and tuck real counts into the study guide.
 
 ## Weekly League
-A student arrives to answer this week's three questions. The first screen therefore holds the live round, its topics, points and closing time, with one button. The memorable element is the season chart. Each player is one path of cumulative points, drawn like the random walks on the homepage. The leader and the signed-in student carry colour, and hovering a row picks out its path. A table with the same totals follows.
+A student arrives to answer this week's questions. The first screen therefore holds the live round, its topics, points and closing time, with one button. The memorable element is the season chart. Each player is one path of cumulative points, drawn like the random walks on the homepage. The leader and the signed-in student carry colour, and hovering a row picks out its path. A table with the same totals follows.
 
 The question page gives the statement the largest type and keeps attempts, their value and the confidence choice beside the answer. The last attempt asks for confirmation. Puzzle sites and mental maths apps informed the pace of one question at a time with immediate feedback. Speed belongs only to the drill, because places never depend on time.
 
