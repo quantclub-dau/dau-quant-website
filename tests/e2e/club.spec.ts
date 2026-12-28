@@ -137,6 +137,12 @@ test("Sitemap, content, access guards and fallback", async ({ request }) => {
   });
   const map = await (await request.get("/sitemap.xml")).text();
   expect(map).not.toContain("/admin");
+  // Google checks that the home page links to the privacy policy.
+  const home = await (await request.get("/")).text();
+  for (const p of ["/privacy", "/terms"]) {
+    expect(map).toContain(p);
+    expect(home).toContain('href="' + p + '"');
+  }
   expect((await request.get("/opengraph-image")).ok()).toBe(true);
   for (const p of [...catalog.problems, ...catalog.blog_posts]) {
     const url = ("code" in p ? "/problems/" : "/research/") + p.slug;

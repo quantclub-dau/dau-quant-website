@@ -13,6 +13,8 @@ const paths = [
   "/research/first-step",
   "/about",
   "/radar",
+  "/privacy",
+  "/terms",
   "/admin/login",
 ];
 for (const width of [320, 390, 768, 1280, 1440]) {

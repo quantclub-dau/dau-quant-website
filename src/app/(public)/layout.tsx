@@ -41,6 +41,8 @@ export default async function Public({
               <br />
               Gandhinagar, Gujarat, India
             </p>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms of use</Link>
           </div>
           <div>
             <strong>Learn</strong>

@@ -1035,6 +1035,20 @@ input[type="range"]::-moz-range-thumb {
 .split.about:last-child {
   border-bottom: 0;
 }
+.about .prose > ul:first-child {
+  margin-top: 0;
+}
+.legal-note {
+  padding-block: 32px 72px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.legal-note a,
+.lg-form small a {
+  color: var(--mint);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 @media (max-width: 359px) {
   .field figcaption {
     gap: 4px;

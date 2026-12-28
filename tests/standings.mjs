@@ -9,6 +9,7 @@ import {
 } from "../src/lib/quant.ts";
 import {
   readVersions,
+  reportSchema,
   slugify,
   week,
   writeVersions,
@@ -122,6 +123,31 @@ test("Only a final breaks ties, using season points", () => {
     [1, 2, 2],
   );
   assert.deepEqual(roundTable(h, "missing"), []);
+});
+test("Coordinator results leave out how sure a student was", () => {
+  const attempt = {
+    question: 1,
+    n: 1,
+    answer: "7/8",
+    correct: true,
+    at: at(0),
+    version: 1,
+    echo: false,
+  };
+  const row = {
+    name: "Test Player",
+    email: "player@example.test",
+    ranked: true,
+    entered_at: at(0),
+    points: 20,
+  };
+  const [read] = reportSchema.parse([
+    { ...row, attempts: [{ ...attempt, sure: 75 }] },
+  ]);
+  assert.deepEqual(
+    Object.keys(read.attempts[0]).sort(),
+    Object.keys(attempt).sort(),
+  );
 });
 test("Editor helpers read versions back and schedule a week in India", () => {
   const v = [{ values: { n: "3", p: "1/2" }, answer: "7/8" }];

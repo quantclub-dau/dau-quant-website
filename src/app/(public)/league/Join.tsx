@@ -1,6 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { joinLeague, startRound, type Reply } from "./actions";
 
@@ -64,9 +65,14 @@ export function SignIn({ next = "" }: { next?: string }) {
         Sign in with DAU Google <ArrowRight aria-hidden />
       </button>
       <small role="status">
-        {state && state !== "busy"
-          ? state
-          : "Use your @dau.ac.in account. Your email is never shown."}
+        {state && state !== "busy" ? (
+          state
+        ) : (
+          <>
+            Use your @dau.ac.in account. Only coordinators can see your email.{" "}
+            <Link href="/privacy">Privacy</Link>
+          </>
+        )}
       </small>
     </div>
   );
