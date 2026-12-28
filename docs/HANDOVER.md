@@ -1,26 +1,51 @@
-# Batch Handover Runbook — Quant Club DAU
+# Handover checklist
 
-See [launch and teammate responsibilities](launch.md) for onboarding, service setup and verification.
+Complete this every April, before graduating leads step down. The outgoing and incoming teams should do it together. The [README](../README.md) explains how the site works.
 
-Execute this checklist **every April** before graduating leads step down.
+## Accounts
 
-## 1. Account & Ownership Transfer (Zero Personal Accounts Rule)
-- [ ] Verify GitHub Organization / Repository has at least **two active owners** from the incoming batch (ideally across 2nd and 3rd year).
-- [ ] Verify official club email (`quant_club@dau.ac.in`) recovery phone/email is updated to incoming leads + faculty mentor.
-- [ ] Transfer or verify admin roles on Hosting (Vercel / Cloudflare) and Database (if enabled).
-- [ ] Verify Google Shared Drive ownership and Discord Server Admin / Owner permissions are transferred.
+For each service, two members of the new team sign in themselves while the old team is still there. Update the recovery email and phone. Remove people who have left only after that works.
 
-## 2. Domain & Infrastructure Check
-- [ ] Verify `quant.daiict.ac.in` (or custom domain) DNS records and renewal status.
-- [ ] Confirm automated GitHub Actions workflows (CI, link checks, opportunity sync) are passing without expired tokens or secrets.
+- [ ] Club email, quant_club@dau.ac.in, including two-step sign-in and recovery codes.
+- [ ] GitHub account `quantclub-dau`, which owns the repository. Give new developers write access.
+- [ ] Vercel project `quant-club-dau`.
+- [ ] Supabase project, which holds all content, accounts and League results.
+- [ ] Google Auth Platform project behind the sign-in button.
+- [ ] Cloudinary account for photos and PDFs.
+- [ ] Codeforces group and contest account, if the club uses the coding board.
+- [ ] Domain registration and renewal date, if the club has its own domain.
+- [ ] Google Drive, Discord and social accounts.
+- [ ] Club password manager. No account should depend on one person's phone or laptop.
 
-## 3. Website Content Refresh
-- [ ] Move outgoing core members to `Alumni / Founding Batch` on the `/about` page.
-- [ ] Add incoming core team members with GitHub/LinkedIn links.
-- [ ] Archive completed semester contests and verify next semester's session placeholders.
+## Backup recovery key
 
-## Quant League handover
+Backups are encrypted. Without this key and its passphrase, nobody can open them.
 
-- [ ] Pass the private question files and the list of question setters to the next team. Agree who checks each round before it opens.
-- [ ] Transfer access to the club Codeforces group and its contest management account. Rotate server keys, verify a draft sync and retire old keys.
-- [ ] Check the latest [scheduled sync](quant-league.md), update season labels, review hidden handles and verify the Codeforces group link.
+- [ ] Find `recovery-key.asc` and its passphrase in secure club storage. They must be stored in separate places, not only on one laptop.
+- [ ] Download the latest backup from GitHub Actions and restore it in a separate test project. Follow the [recovery steps](operations.md#weekly-exports). Never practise on the live project.
+
+## Website access
+
+- [ ] In Access, add the new team and confirm that at least two new super admins can sign in.
+- [ ] Remove admin access for people who have left.
+- [ ] Each new developer runs the site locally and merges one small pull request.
+- [ ] Replace any secret key that only a leaving member created or holds, then test the feature that uses it.
+
+## Content
+
+- [ ] In Team, move outgoing members to the Alumni group and add the new team with photos and links.
+- [ ] Check the contact links in Settings and the text on the Privacy and Terms pages.
+- [ ] Remove finished Radar entries and add the next sessions.
+
+## Quant League
+
+- [ ] Pass on the private question files. Name the question setters and the person who checks each round.
+- [ ] Finish the old season and agree the next season name.
+- [ ] Open one closed round together and look at Results, so the new team knows what is private.
+- [ ] If the Codeforces board is in use, replace its keys, test a draft sync and retire the old keys. See the [League guide](quant-league.md#coding-board).
+
+## Final check
+
+- [ ] The [health check](https://quant-club-dau.vercel.app/api/health) says `"ok":true`.
+- [ ] Site checks, Check club database and Encrypted weekly database export all have a recent green run in GitHub Actions.
+- [ ] The new team has read [known problems](verification.md) and the open issues.

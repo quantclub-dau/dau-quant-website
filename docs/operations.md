@@ -2,11 +2,11 @@
 
 ## Deployment
 
-The [live website](https://quant-club-dau.vercel.app) uses the existing Mumbai Supabase project. Keep the production credentials in the [Vercel project](https://vercel.com/quant-dau/quant-club-dau/settings/environment-variables). Never put them in a pull request. The current testing deployment uses a no-index header in vercel.json. Remove that header when the club approves public indexing.
+The [live website](https://quant-club-dau.vercel.app) uses the existing Mumbai Supabase project. Keep the production credentials in the [Vercel project](https://vercel.com/quant-dau/quant-club-dau/settings/environment-variables). Never put them in a pull request. Search engines may index the site.
 
-For native Git deployments use the [existing project's Git settings](https://vercel.com/quant-dau/quant-club-dau/settings/git). Only grant the Vercel GitHub App access to madhavthesiya/dau-quant-website. Check the GitHub identity is available for linking to the club Vercel account before linking it. Confirm the production branch is main and check the latest deployment's source commit after the first reviewed merge. Never push directly to main. GitHub site checks alone do not deploy the website.
+Vercel releases every merge to main by itself and builds a preview for each pull request. It does not wait for the GitHub checks, so merge only when they pass. Manage this in the [existing project's Git settings](https://vercel.com/quant-dau/quant-club-dau/settings/git). Only grant the Vercel GitHub App access to quantclub-dau/dau-quant-website. The production branch is main. Never push directly to main. GitHub site checks alone do not deploy the website.
 
-If the GitHub identity already belongs to a different Vercel account, use the optional Site checks deployment job instead. In the main-only club-production GitHub environment set VERCEL_TOKEN to a project-scoped Vercel token and verify VERCEL_ORG_ID and VERCEL_PROJECT_ID. Set the repo variable ENABLE_VERCEL_CI to true only for this option. A push to main must pass all checks first. Leave this flag off when using native Git deployments.
+If the Git connection ever stops working, the Site checks workflow has an optional deployment job. In the main-only club-production GitHub environment set VERCEL_TOKEN to a project-scoped Vercel token and verify VERCEL_ORG_ID and VERCEL_PROJECT_ID. Set the repo variable ENABLE_VERCEL_CI to true only for this option. A push to main must pass all checks first. Leave this flag off when using native Git deployments.
 
 When changing domains, keep the previous hostname working until the new one is verified. Update SITE_URL in Vercel and GitHub, Supabase's site URL and the exact /admin/callback and /league/callback redirects, Google’s authorized JavaScript origin, and the fixed scheduler URL. Keep Google's redirect URI pointed at Supabase Auth.
 

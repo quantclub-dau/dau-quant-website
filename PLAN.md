@@ -5,7 +5,7 @@
 **Stage:** Post-Semester 1 (Founding Cohort)  
 **Build Team:** 2–3 Students (1 Team Lead + 1–2 Developers/Content Leads)  
 **Budget Target:** ₹0/month recurring infrastructure cost  
-**Repository:** `madhavthesiya/dau-quant-website` (Private during development)
+**Repository:** `quantclub-dau/dau-quant-website` (public)
 
 ---
 
