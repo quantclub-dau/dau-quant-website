@@ -253,7 +253,7 @@ export default async function League({
           <section className="band lg-me">
             <div className="section-head">
               <h2>Your season</h2>
-              <p>Only you can see how sure you were.</p>
+              <p>This chart is shown only to you.</p>
             </div>
             <div className="lg-me-grid">
               {mine && (

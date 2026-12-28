@@ -47,6 +47,7 @@ export const adminSchema = z.object({
     })
     .array(),
 });
+// Confidence ratings are dropped here, so they never reach a coordinator’s browser.
 export const reportSchema = z
   .object({
     name: z.string(),
@@ -60,7 +61,6 @@ export const reportSchema = z
         n: z.number(),
         answer: z.union([z.string(), z.number().array()]),
         correct: z.boolean(),
-        sure: z.number().nullable(),
         at: time,
         version: z.number(),
         echo: z.boolean(),

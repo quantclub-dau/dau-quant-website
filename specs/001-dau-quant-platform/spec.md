@@ -184,10 +184,11 @@ A DAU student signs in with a verified `@dau.ac.in` account, chooses a public na
 - **LG-005**: A season counts each player's best three quarters of the weekly rounds. Equal totals share a place. Speed never affects a place.
 - **LG-006**: A supervised final with a room code decides the champion. Season points break a tie.
 - **LG-007**: University emails and student IDs appear only to publishing coordinators.
-- **LG-008**: Confidence is optional, visible only to the student and never changes points.
+- **LG-008**: Confidence is optional, shown only to the student and never changes points. The site drops it from coordinator results.
 - **LG-009**: Coordinators draft, import, preview, publish and correct rounds, and review attempts. A correction regrades every attempt.
 - **LG-010**: The site works before the League migration is applied and shows an empty League.
 - **LG-011**: The two-minute drill gives everyone the same daily set. It stores scores on the device and never affects the League.
+- **LG-012**: `/privacy` and `/terms` describe the stored data and rules. Update them with any change to sign-in, storage or backups.
 
 ## Coding board
 The Codeforces standings live at `/league/coding` and stay separate from the weekly League. They are hidden by default so students see one League. A publishing coordinator can show them from Settings. While hidden, the address and older `/league` links open the weekly League.

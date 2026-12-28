@@ -16,8 +16,9 @@ Points never move between the two parts. The two-minute drill at `/league/drill`
 ## Turn it on
 
 1. In the Supabase SQL editor, run [0005_native_league.sql](../supabase/migrations/0005_native_league.sql) once. It only adds new tables and functions. It does not change existing content, accounts or coordinator access. Until it runs, the site shows an empty League and the coordinator page asks for the migration.
-2. In Supabase, open Authentication, then URL Configuration, and add `https://<site>/league/callback` to the redirect URLs. Keep the existing `/admin/callback` entry. Google itself needs no change.
-3. Sign in at `/league` with a real `@dau.ac.in` account and choose a name. Then try an account from another domain and check that it is turned away.
+2. In Supabase, open Authentication, then URL Configuration, and add `https://<site>/league/callback` to the redirect URLs. Keep the existing `/admin/callback` entry.
+3. In Google Auth Platform, open Branding and set the home page, `https://<site>/privacy` and `https://<site>/terms`. Leave the logo empty, because a logo starts a brand review. Then open Audience and choose **Publish app**. While the status is Testing, only listed test users can sign in.
+4. Sign in at `/league` with a real `@dau.ac.in` account and choose a name. Then try an account from another domain and check that it is turned away.
 
 The database accepts a player only when their verified email ends in `@dau.ac.in`. Coordinators with another address may play for practice. Every super admin, editor and convener is unranked, because they can open the answers.
 
