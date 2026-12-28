@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useTransition } from "react";
+import { useState, useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { preview } from "./preview";
 const media: Record<string, string> = {
@@ -20,6 +20,72 @@ export type Field = {
   choices?: { id: string; title: string }[];
 };
 type Row = Record<string, unknown>;
+// Short values sit beside the writing area.
+const aside = new Set([
+  "published",
+  "is_weekly_pick",
+  "is_upcoming",
+  "is_free",
+  "is_active",
+  "status",
+  "published_at",
+  "slug",
+  "code",
+  "topic",
+  "difficulty",
+  "role_tags",
+  "tags",
+  "category",
+  "semester",
+  "session_type",
+  "resource_type",
+  "cohort",
+  "batch_year",
+  "display_order",
+  "track",
+  "phase_number",
+  "step_order",
+  "team_size",
+  "location_mode",
+]);
+const names: Record<string, string> = {
+  statement_md: "Problem",
+  hint_md: "Hint",
+  solution_md: "Solution",
+  summary_md: "Summary",
+  content_md: "Article",
+  objectives_md: "What to do",
+  quick_answer: "Answer",
+  slug: "Page address",
+  is_weekly_pick: "Problem of the week",
+  is_upcoming: "Show under upcoming",
+  is_free: "Free to read",
+  is_active: "Show on the site",
+  held_at: "Starts",
+  published_at: "Publish date",
+};
+const hints: Record<string, string> = {
+  slug: "Lowercase letters, numbers and hyphens. This becomes the link.",
+  code: "For example PROB-037.",
+  quick_answer: "A number or fraction. Visitors can check against it.",
+  statement_md: "Write maths between dollar signs, such as $x^2$.",
+};
+function state(row: Row) {
+  if (row.status) return readable(String(row.status));
+  if (row.submitted) return "In review";
+  if (row.published === false) return "Draft";
+  if (row.published_at && Date.parse(String(row.published_at)) > Date.now())
+    return "Scheduled";
+  if (row.published) return "Published";
+  if ("is_active" in row) return row.is_active ? "Active" : "Hidden";
+  return "";
+}
+function details(row: Row) {
+  return [row.code, row.topic, row.difficulty, row.semester, row.role_title]
+    .filter((v) => typeof v === "string" && v)
+    .map((v) => (/^PROB-/.test(String(v)) ? String(v) : readable(String(v))))
+    .join(", ");
+}
 type Edit = { data: Row; create: boolean };
 async function uploadFile(file: File, key: string, section: Section) {
   if (
@@ -70,6 +136,23 @@ function empty(): Edit {
     create: true,
   };
 }
+function title(row: Row) {
+  return String(
+    row.title ??
+      row.name ??
+      row.caption ??
+      row.message ??
+      row.key ??
+      row.public_id ??
+      row.step_id,
+  );
+}
+function ordered(fields: Field[], side: boolean) {
+  const first = ["published", "title", "name"];
+  return fields
+    .filter((f) => aside.has(f.key) === side)
+    .sort((a, b) => +first.includes(b.key) - +first.includes(a.key));
+}
 export default function Editor({
   writer,
   create,
@@ -86,13 +169,16 @@ export default function Editor({
   rows: Row[];
 }) {
   const [rendered, render] = useState<{ key: string; node: React.ReactNode }>();
-  const [queue, filter] = useState(review),
-    [query, search] = useState("");
   const pendingReview = (r: Row) =>
     r.status === "pending_review" || r.submitted === true;
+  const [shown, filter] = useState(review ? "review" : ""),
+    [query, search] = useState(""),
+    [dirty, touch] = useState(false);
+  const states = [...new Set(rows.map(state))].filter(Boolean).sort();
   const matching = rows.filter(
     (r) =>
-      (!queue || pendingReview(r)) &&
+      (!shown ||
+        (shown === "review" ? pendingReview(r) : state(r) === shown)) &&
       [
         r.title,
         r.code,
@@ -116,14 +202,58 @@ export default function Editor({
   const router = useRouter(),
     busy = pending || uploading;
   useEffect(() => {
-    if (!edit) return;
+    if (!edit || !dirty) return;
     const warn = (e: BeforeUnloadEvent) => {
       e.preventDefault();
       e.returnValue = true;
     };
+    // Links inside the admin area change page without unloading it.
+    const leave = (e: MouseEvent) => {
+      const link = (e.target as Element).closest?.("a[href]");
+      if (
+        link &&
+        link.getAttribute("target") !== "_blank" &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !confirm("Discard your unsaved changes?")
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
     window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [edit]);
+    document.addEventListener("click", leave, true);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      document.removeEventListener("click", leave, true);
+    };
+  }, [edit, dirty]);
+  const typing = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(typing.current), []);
+  async function draw(key: string, form: HTMLFormElement) {
+    try {
+      const node = await preview(String(new FormData(form).get(key)));
+      render({ key, node });
+    } catch {
+      show("Preview unavailable.");
+    }
+  }
+  // Suggest an address from the title until someone edits it, and keep an open preview current.
+  function follow(e: React.FormEvent<HTMLFormElement>) {
+    const input = e.target as HTMLInputElement,
+      form = e.currentTarget;
+    if (input.name === "slug") input.dataset.edited = "true";
+    const slug = form.elements.namedItem("slug") as HTMLInputElement | null;
+    if (input.name === "title" && slug && edit?.create && !slug.dataset.edited)
+      slug.value = input.value
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+    if (rendered && input.name === rendered.key) {
+      clearTimeout(typing.current);
+      typing.current = setTimeout(() => void draw(rendered.key, form), 700);
+    }
+  }
   function mutate(row: Row, mode: "create" | "update" | "delete") {
     if (
       mode === "delete" &&
@@ -163,6 +293,7 @@ export default function Editor({
           }
         render(undefined);
         set(undefined);
+        touch(false);
         router.refresh();
       } catch {
         show("Couldn’t save. Check the connection and retry.");
@@ -205,6 +336,7 @@ export default function Editor({
         data.secure_url;
       const id = form.elements.namedItem(media[key]) as HTMLInputElement;
       if (id) id.value = data.public_id;
+      touch(true);
       show("Uploaded. Save this entry to attach the file.");
     } catch {
       show(
@@ -216,23 +348,8 @@ export default function Editor({
   }
   return (
     <div>
-      <div className="line mb-5">
-        <h2>{readable(section)}</h2>
-        {!edit && (
-          <button
-            className="btn primary"
-            disabled={busy}
-            onClick={() => {
-              show("");
-              set(empty());
-            }}
-          >
-            New entry
-          </button>
-        )}
-      </div>
       {!edit && (
-        <div className="editor-options">
+        <div className="toolbar">
           <input
             type="search"
             placeholder="Find an entry…"
@@ -240,23 +357,40 @@ export default function Editor({
             value={query}
             onChange={(e) => search(e.target.value)}
           />
-          {!writer &&
-            ["radar", "problems", "resources", "sessions", "research"].includes(
-              section,
-            ) && (
-              <label>
-                <input
-                  type="checkbox"
-                  checked={queue}
-                  onChange={(e) => filter(e.target.checked)}
-                />
-                Pending review only ({rows.filter(pendingReview).length})
-              </label>
-            )}
+          {states.length > 1 || shown ? (
+            <select
+              aria-label="Status"
+              value={shown}
+              onChange={(e) => filter(e.target.value)}
+            >
+              <option value="">All ({rows.length})</option>
+              <option value="review">
+                Needs review ({rows.filter(pendingReview).length})
+              </option>
+              {states
+                .filter((v) => v !== "In review" && v !== "Pending review")
+                .map((v) => (
+                  <option key={v} value={v}>
+                    {v} ({rows.filter((r) => state(r) === v).length})
+                  </option>
+                ))}
+            </select>
+          ) : null}
+          <button
+            className="btn primary"
+            disabled={busy}
+            onClick={() => {
+              show("");
+              touch(false);
+              set(empty());
+            }}
+          >
+            New entry
+          </button>
         </div>
       )}
       {section === "photos" && !edit && (
-        <details className="mb-5">
+        <details className="gallery-upload">
           <summary>Upload a gallery</summary>
           <form
             className="grid gap-4 py-4"
@@ -348,145 +482,177 @@ export default function Editor({
       {!edit && <p role="status">{message}</p>}
       {edit ? (
         <form
+          onInput={(e) => {
+            touch(true);
+            follow(e);
+          }}
           onSubmit={(e) => {
             e.preventDefault();
             submit(new FormData(e.currentTarget));
           }}
         >
-          <fieldset className="grid gap-4" disabled={busy}>
-            {fields.map(({ key, type, options, required, choices }) => {
-              const value = edit.data[key];
-              if (key.endsWith("public_id"))
-                return (
-                  <input
-                    key={key}
-                    name={key}
-                    type="hidden"
-                    defaultValue={String(value ?? "")}
-                  />
-                );
-              const v =
-                key.endsWith("_at") && value
-                  ? new Date(Date.parse(String(value)) + 19800000)
-                      .toISOString()
-                      .slice(0, 16)
-                  : String(value ?? "");
-              const props = {
-                name: key,
-                defaultValue: v,
-                required: required && type !== "array",
-              };
-              return (
-                <div key={key}>
-                  <label>
-                    {readable(key)} {type === "array" && "(comma-separated)"}{" "}
-                    {key.endsWith("_at") && "(IST)"}
-                    {key === "key" && !edit.create ? (
-                      <input {...props} readOnly />
-                    ) : choices ? (
-                      <select {...props}>
-                        {choices.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.title}
-                          </option>
-                        ))}
-                      </select>
-                    ) : options ? (
-                      <select {...props}>
-                        {options.map((o) => (
-                          <option key={o} value={o}>
-                            {readable(o)}
-                          </option>
-                        ))}
-                      </select>
-                    ) : type === "boolean" ? (
-                      <input
-                        className="ml-3"
-                        name={key}
-                        type="checkbox"
-                        defaultChecked={!!value}
-                      />
-                    ) : key.endsWith("_md") || key === "description" ? (
-                      <textarea {...props} rows={6} />
-                    ) : (
-                      <input
-                        {...props}
-                        onChange={(e) => {
-                          if (media[key]) {
-                            const hidden = e.target.form?.elements.namedItem(
-                              media[key],
-                            ) as HTMLInputElement;
-                            if (hidden) hidden.value = "";
-                          }
-                        }}
-                        type={
-                          key.endsWith("_at")
-                            ? "datetime-local"
-                            : key.endsWith("_url") &&
-                                key !== "link_url" &&
-                                key !== "avatar_url"
-                              ? "url"
-                              : type === "integer"
-                                ? "number"
-                                : "text"
+          <h2 className="entry-name">
+            {edit.create ? "New entry" : title(edit.data)}
+          </h2>
+          <fieldset className="editor-form" disabled={busy}>
+            {[false, true].map((side) => (
+              <div key={String(side)} className={side ? "side" : "main"}>
+                {ordered(fields, side).map(
+                  ({ key, type, options, required, choices }) => {
+                    const value = edit.data[key];
+                    if (key.endsWith("public_id"))
+                      return (
+                        <input
+                          key={key}
+                          name={key}
+                          type="hidden"
+                          defaultValue={String(value ?? "")}
+                        />
+                      );
+                    const v =
+                      key.endsWith("_at") && value
+                        ? new Date(Date.parse(String(value)) + 19800000)
+                            .toISOString()
+                            .slice(0, 16)
+                        : String(value ?? "");
+                    const props = {
+                      name: key,
+                      defaultValue: v,
+                      required: required && type !== "array",
+                    };
+                    return (
+                      <div
+                        key={key}
+                        className={
+                          type === "boolean" ? "field-row toggle" : "field-row"
                         }
-                      />
-                    )}
-                  </label>
-                  {key.endsWith("_md") && (
-                    <>
-                      <button
-                        type="button"
-                        className="btn small mt-2"
-                        onClick={(e) => {
-                          const raw = String(
-                            new FormData(e.currentTarget.form!).get(key),
-                          );
-                          start(async () => {
-                            try {
-                              render({ key, node: await preview(raw) });
-                            } catch {
-                              show("Preview unavailable.");
-                            }
-                          });
-                        }}
                       >
-                        Preview
-                      </button>
-                      {rendered?.key === key && rendered.node}
-                    </>
-                  )}
-                  {media[key] && !writer && (
-                    <input
-                      type="file"
-                      accept={
-                        key.includes("pdf") ? "application/pdf" : "image/*"
-                      }
-                      aria-label={"Upload " + readable(key)}
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) send(f, key, e.target.form!);
-                      }}
-                    />
-                  )}
-                </div>
-              );
-            })}
-            {writer && (
-              <label>
-                <input type="checkbox" name="submit_review" /> Submit this draft
-                for review when saved
-              </label>
-            )}
-            {section === "research" && !writer && (
-              <p>
-                Check Published and set a future date in IST to schedule. Leave
-                the date blank for immediate publication. Save unchecked to
-                return a draft for edits.
-              </p>
-            )}
-            <p role="status">{message}</p>
-            <div className="actions">
+                        <label>
+                          {names[key] ?? readable(key)}{" "}
+                          {type === "array" && "(comma-separated)"}{" "}
+                          {key.endsWith("_at") && "(IST)"}
+                          {key === "key" && !edit.create ? (
+                            <input {...props} readOnly />
+                          ) : choices ? (
+                            <select {...props}>
+                              {choices.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                  {c.title}
+                                </option>
+                              ))}
+                            </select>
+                          ) : options ? (
+                            <select {...props}>
+                              {options.map((o) => (
+                                <option key={o} value={o}>
+                                  {readable(o)}
+                                </option>
+                              ))}
+                            </select>
+                          ) : type === "boolean" ? (
+                            <input
+                              name={key}
+                              type="checkbox"
+                              defaultChecked={!!value}
+                            />
+                          ) : key.endsWith("_md") || key === "description" ? (
+                            <textarea
+                              {...props}
+                              className={
+                                key.endsWith("_md") ? "writing" : undefined
+                              }
+                              rows={key === "content_md" ? 18 : 6}
+                            />
+                          ) : (
+                            <input
+                              {...props}
+                              onChange={(e) => {
+                                if (media[key]) {
+                                  const hidden =
+                                    e.target.form?.elements.namedItem(
+                                      media[key],
+                                    ) as HTMLInputElement;
+                                  if (hidden) hidden.value = "";
+                                }
+                              }}
+                              type={
+                                key.endsWith("_at")
+                                  ? "datetime-local"
+                                  : key.endsWith("_url") &&
+                                      key !== "link_url" &&
+                                      key !== "avatar_url"
+                                    ? "url"
+                                    : type === "integer"
+                                      ? "number"
+                                      : "text"
+                              }
+                            />
+                          )}
+                        </label>
+                        {hints[key] && <small>{hints[key]}</small>}
+                        {key.endsWith("_md") && (
+                          <>
+                            <button
+                              type="button"
+                              className="btn small mt-2"
+                              onClick={(e) => {
+                                if (rendered?.key === key)
+                                  return render(undefined);
+                                void draw(key, e.currentTarget.form!);
+                              }}
+                            >
+                              {rendered?.key === key
+                                ? "Close preview"
+                                : "Preview"}
+                            </button>
+                            {rendered?.key === key && (
+                              <div
+                                className="live-preview"
+                                aria-label="Preview"
+                              >
+                                {rendered.node}
+                              </div>
+                            )}
+                          </>
+                        )}
+                        {media[key] && !writer && (
+                          <input
+                            type="file"
+                            accept={
+                              key.includes("pdf")
+                                ? "application/pdf"
+                                : "image/*"
+                            }
+                            aria-label={"Upload " + readable(key)}
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f) send(f, key, e.target.form!);
+                            }}
+                          />
+                        )}
+                      </div>
+                    );
+                  },
+                )}
+                {side && writer && (
+                  <div className="field-row toggle">
+                    <label>
+                      Submit for review when saved
+                      <input type="checkbox" name="submit_review" />
+                    </label>
+                  </div>
+                )}
+                {side && section === "research" && !writer && (
+                  <p>
+                    Check Published and set a future date in IST to schedule.
+                    Leave the date blank for immediate publication. Save
+                    unchecked to return a draft for edits.
+                  </p>
+                )}
+              </div>
+            ))}
+            <div className="save-bar">
+              <p role="status">{message || (dirty ? "Unsaved changes" : "")}</p>
               <button className="btn primary">
                 {busy ? "Working…" : writer ? "Save draft" : "Save entry"}
               </button>
@@ -494,8 +660,11 @@ export default function Editor({
                 type="button"
                 className="btn"
                 onClick={() => {
+                  if (dirty && !confirm("Discard your unsaved changes?"))
+                    return;
                   render(undefined);
                   set(undefined);
+                  touch(false);
                   show("");
                 }}
               >
@@ -506,46 +675,32 @@ export default function Editor({
         </form>
       ) : matching.length ? (
         matching.map((row, i) => (
-          <div className="py-5 border-b border-[var(--line)]" key={i}>
-            <strong>
-              {String(
-                row.title ??
-                  row.name ??
-                  row.caption ??
-                  row.message ??
-                  row.key ??
-                  row.public_id ??
-                  row.step_id,
+          <div className="record" key={String(row.id ?? row.key ?? i)}>
+            <div className="record-name">
+              <strong>{title(row)}</strong>
+              {details(row) && <small>{details(row)}</small>}
+              {section === "radar" && (
+                <p>
+                  {String(row.organizer)} · {String(row.eligibility)} ·{" "}
+                  <a
+                    className="accent"
+                    href={String(row.official_url)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Check source ↗
+                  </a>
+                </p>
               )}
-            </strong>
-            <small>
-              {" "}
-              {String(
-                row.status ??
-                  (row.submitted
-                    ? "In review"
-                    : row.published === false
-                      ? "Draft"
-                      : row.published_at &&
-                          Date.parse(String(row.published_at)) > Date.now()
-                        ? "Scheduled"
-                        : ""),
-              )}
-            </small>
-            {section === "radar" && (
-              <p>
-                {String(row.organizer)} · {String(row.eligibility)} ·{" "}
-                <a
-                  className="accent"
-                  href={String(row.official_url)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Check source ↗
-                </a>
-              </p>
+            </div>
+            {state(row) ? (
+              <span className="badge" data-state={state(row)}>
+                {state(row)}
+              </span>
+            ) : (
+              <span />
             )}
-            <div className="actions mt-3">
+            <div className="actions">
               {row.status === "pending_review" &&
                 ["active", "rejected"].map((status) => (
                   <button
@@ -563,6 +718,7 @@ export default function Editor({
                   className="btn small"
                   onClick={() => {
                     set({ data: row, create: false });
+                    touch(false);
                     show("");
                   }}
                 >
@@ -572,7 +728,7 @@ export default function Editor({
               {!writer && (
                 <button
                   disabled={busy}
-                  className="btn small"
+                  className="btn small danger"
                   onClick={() => mutate(row, "delete")}
                 >
                   Delete
@@ -582,7 +738,11 @@ export default function Editor({
           </div>
         ))
       ) : (
-        <p>{queue || query ? "No matching entries." : "No entries yet."}</p>
+        <p className="blank">
+          {shown || query
+            ? "No matching entries."
+            : "Nothing here yet. Add the first entry."}
+        </p>
       )}
     </div>
   );

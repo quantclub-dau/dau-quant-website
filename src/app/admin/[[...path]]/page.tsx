@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { member } from "@/lib/admin";
 import defaults from "@/data/catalog.json";
@@ -6,13 +5,14 @@ import Settings from "../Settings";
 import LeagueAdmin from "../LeagueAdmin";
 import { readable, settings, tables } from "@/lib/schema";
 import {
+  areas,
   sections,
   isSection,
   canOpen,
   canPublish,
   type Section,
 } from "../sections";
-import { signOut } from "../actions";
+import Shell from "../Shell";
 import Editor, { type Field } from "../Editor";
 import { Management, type Account } from "../Overview";
 import { z } from "zod";
@@ -28,58 +28,37 @@ export default async function Dashboard({
   if (!account) redirect("/admin/login");
   const [{ path = [] }, query] = await Promise.all([params, searchParams]);
   const name = path[0] ?? "overview";
-  const links = [
-    "overview",
-    "league",
-    ...Object.keys(sections),
-    "activity",
-    "access",
-  ].filter((k) => canOpen(account.role, k));
-  if (!links.includes(name) || path.length > 1) notFound();
+  const groups = Object.entries(areas)
+    .map(([label, keys]) => ({
+      label,
+      keys: keys.filter((k) => canOpen(account.role, k)),
+    }))
+    .filter((g) => g.keys.length);
+  if (!groups.some((g) => g.keys.includes(name)) || path.length > 1) notFound();
   return (
-    <>
-      <div className="line mt-8 admin-title">
-        <div>
-          <span className="label kicker">{readable(account.role)}</span>
-          <h1>Club editor</h1>
-        </div>
-        <form action={signOut}>
-          <button className="btn small">Sign out</button>
-        </form>
-      </div>
-      <div className="split admin-grid">
-        <nav
-          className="track-list admin-links"
-          aria-label="Coordinator sections"
-        >
-          {links.map((k) => (
-            <Link
-              key={k}
-              href={k === "overview" ? "/admin" : "/admin/" + k}
-              aria-current={k === name ? "page" : undefined}
-            >
-              {k === "league" ? "Quant League" : readable(k)}
-            </Link>
-          ))}
-        </nav>
-        {name === "league" ? (
-          <LeagueAdmin db={account.db} />
-        ) : isSection(name) ? (
-          <Content
-            account={account}
-            name={name}
-            create={query.new === "1"}
-            review={query.view === "review"}
-          />
-        ) : (
-          <Management
-            account={account}
-            area={name}
-            deleted={query.view === "deleted"}
-          />
-        )}
-      </div>
-    </>
+    <Shell
+      groups={groups}
+      current={name}
+      role={readable(account.role)}
+      email={account.user.email!}
+    >
+      {name === "league" ? (
+        <LeagueAdmin db={account.db} />
+      ) : isSection(name) ? (
+        <Content
+          account={account}
+          name={name}
+          create={query.new === "1"}
+          review={query.view === "review"}
+        />
+      ) : (
+        <Management
+          account={account}
+          area={name}
+          deleted={query.view === "deleted"}
+        />
+      )}
+    </Shell>
   );
 }
 async function Content({

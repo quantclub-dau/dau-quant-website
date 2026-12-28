@@ -6,7 +6,7 @@ export default async function Research() {
   const c = await catalog();
   return (
     <>
-      <Title eyebrow="Reading room" title="Research">
+      <Title title="Research">
         Explore a proof, work through an example or read a project write-up.
       </Title>
       <div className="wrap inner split">
@@ -21,7 +21,8 @@ export default async function Research() {
                 href={"/research/" + p.slug}
                 title={p.title}
                 tag={readable(p.category)}
-                subtitle={p.excerpt + " — " + p.authors.join(", ")}
+                subtitle={p.excerpt}
+                note={p.authors.join(", ")}
               />
             ))
           ) : (

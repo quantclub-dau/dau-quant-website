@@ -8,7 +8,6 @@ export default async function LeagueAdmin({ db }: { db: Account["db"] }) {
   if (!data)
     return (
       <section>
-        <h2>Quant League</h2>
         <p role="alert">
           League data is unavailable. Verify migrations through 0004 and the
           database connection, then reload.

@@ -6,6 +6,13 @@ import { dateLabel, readable } from "@/lib/schema";
 import Workbench from "@/components/Workbench";
 import { MathText } from "@/components/MathText";
 import { catalog } from "@/lib/catalog";
+import Atlas from "@/components/Atlas";
+import TrackMap from "@/components/TrackMap";
+import { Entry } from "@/components/Editorial";
+import { Figure } from "@/components/Figure";
+import { Formula } from "@/components/Formula";
+import { Level } from "@/components/Level";
+const subjects = new Intl.ListFormat("en-IN");
 export default async function Home() {
   const c = await catalog(),
     { hero: h, workbench, marquee_items } = c.settings,
@@ -22,12 +29,11 @@ export default async function Home() {
         Date.parse(r.deadline_at) >= now,
     )
     .sort((a, b) => Date.parse(a.deadline_at!) - Date.parse(b.deadline_at!))[0];
-  const pages = [
-    ["Roadmaps", "Compare the maths and programming behind each role."],
-    ["Problems", "Try a question before opening the hint or proof."],
-    ["League", "Solve the weekly Codeforces problem and check the standings."],
-    ["Resources", "Find books, courses and notes by topic and level."],
-    ["Radar", "Check deadlines for contests and internships."],
+  const lately = c.blog_posts.slice(0, 3);
+  const surfaces = [
+    "z=\\sum_{i=1}^{3} w_i\\,e^{-\\|S_i^{-1}(\\mathbf{x}-\\mu_i)\\|^2}",
+    "z=0.22+0.82\\,\\frac{\\sin 10r}{10r}",
+    "z=0.46+0.53\\,(x^2-y^2)",
   ];
   return (
     <>
@@ -49,7 +55,7 @@ export default async function Home() {
       <section className="hero grid-bg">
         <div className="wrap stage">
           <div className="intro">
-            <div className="label kicker">{h.kicker}</div>
+            <div className="kicker">{h.kicker}</div>
             <h1>
               {h.headline_prefix}
               <br />
@@ -66,18 +72,28 @@ export default async function Home() {
               </a>
             </div>
           </div>
-          <Field />
+          <Field
+            formulas={surfaces.map((tex) => (
+              <Formula key={tex} tex={tex} />
+            ))}
+          />
         </div>
       </section>
       {p && (
-        <aside className="weekly-line" aria-label="Featured problem">
+        <aside className="weekly" aria-label="Featured problem">
           <Link className="wrap" href={"/problems/" + p.slug}>
-            <span className="label">Problem of the week</span>
-            <strong>{p.title}</strong>
-            <span className="weekly-topic">
-              {readable(p.topic)} · {readable(p.difficulty)}
+            <Figure topic={p.topic} />
+            <div className="weekly-body">
+              <span className="weekly-tag">Problem of the week</span>
+              <strong>{p.title}</strong>
+              <MathText>{p.statement_md}</MathText>
+            </div>
+            <span className="weekly-go">
+              <Level value={readable(p.difficulty)} />
+              <span className="btn">
+                Solve it <ArrowRight aria-hidden />
+              </span>
             </span>
-            <ArrowRight aria-hidden size={20} />
           </Link>
         </aside>
       )}
@@ -91,32 +107,53 @@ export default async function Home() {
           <p>No puzzle is featured this week.</p>
         )}
       </Workbench>
-      <section className="wrap index">
-        <div>
+      <section className="wrap band">
+        <div className="section-head">
           <h2>What we study</h2>
-          <p className="subjects">{marquee_items.join(" · ")}</p>
-          <dl className="catalog-totals">
-            {[
-              [new Set(c.roadmap_steps.map((s) => s.track)).size, "Tracks"],
-              [c.problems.length, "Problems"],
-              [c.resources.length, "Resources"],
-            ].map(([total, label]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{total}</dd>
-              </div>
-            ))}
-          </dl>
+          <p>{subjects.format(marquee_items)}. Pick a topic to practise it.</p>
         </div>
+        <Atlas problems={c.problems} />
+      </section>
+      <section className="wrap band">
+        <div className="section-head">
+          <h2>One foundation, three roles</h2>
+          <p>
+            Learn the shared maths first, then follow the work a researcher,
+            trader or developer does.
+          </p>
+        </div>
+        <TrackMap steps={c.roadmap_steps} />
+      </section>
+      <section className="wrap band split home-more">
         <div>
-          {pages.map(([name, desc]) => (
-            <Link key={name} href={"/" + name.toLowerCase()}>
-              <h3>{name}</h3>
-              <p>{desc}</p>
-              <ArrowRight size={20} aria-hidden />
-            </Link>
-          ))}
+          <h2>Around the club</h2>
+          <div className="around">
+            {[
+              ["League", "Weekly contest and standings"],
+              ["Sessions", "Workshops, talks and their slides"],
+              ["Radar", "Contest and internship deadlines"],
+              ["Resources", "Books and courses by level"],
+            ].map(([name, desc]) => (
+              <Link key={name} href={"/" + name.toLowerCase()}>
+                {name}
+                <small>{desc}</small>
+              </Link>
+            ))}
+          </div>
         </div>
+        {lately.length > 0 && (
+          <div>
+            <h2>Read a short proof</h2>
+            {lately.map((a) => (
+              <Entry
+                key={a.slug}
+                href={"/research/" + a.slug}
+                title={a.title}
+                subtitle={a.excerpt}
+              />
+            ))}
+          </div>
+        )}
       </section>
     </>
   );

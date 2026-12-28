@@ -3,18 +3,15 @@ import { ArrowUpRight, ArrowRight, ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 import { Diagram } from "./Diagram";
 export function Title({
-  eyebrow,
   title,
   children,
 }: {
-  eyebrow: string;
   title: string;
   children: ReactNode;
 }) {
   return (
     <section className="grid-bg title">
       <div className="wrap relative">
-        <span className="label kicker">{eyebrow}</span>
         <h1>{title}</h1>
         <p>{children}</p>
         <Diagram name={title} />
@@ -26,11 +23,13 @@ export function Entry({
   href,
   title,
   subtitle,
+  note,
   tag,
 }: {
   href: string;
   title: string;
   subtitle?: string;
+  note?: string;
   tag?: string;
 }) {
   return (
@@ -39,6 +38,7 @@ export function Entry({
       <span>
         {title}
         {subtitle && <small>{subtitle}</small>}
+        {note && <small>{note}</small>}
       </span>
       {href.startsWith("/") ? <ArrowRight /> : <ArrowUpRight />}
     </Link>

@@ -150,14 +150,12 @@ test("Compare tracks and read a highlighted Python example", async ({
   page,
 }) => {
   await page.goto("/roadmaps");
-  const research = page.locator(
-    '.track-comparison a[href*="track=researcher"]',
-  );
+  const research = page.locator('.track-map a[href*="track=researcher"]');
   if (process.env.CLUB_SCREENSHOTS) {
     for (const width of [390, 768, 1280, 1440]) {
       await page.setViewportSize({ width, height: width === 390 ? 1200 : 900 });
       await page.evaluate(() => document.fonts.ready);
-      await page.locator(".track-comparison").screenshot({
+      await page.locator(".track-map").screenshot({
         path: "docs/screenshots/tracks-" + width + ".jpg",
       });
     }
@@ -202,4 +200,58 @@ test("Quant League navigation, automatic entry and period deep links", async ({
   await expect(
     page.getByRole("link", { name: "Overall", exact: true }),
   ).toHaveAttribute("aria-current", "page");
+});
+
+test("Turn the surface and compare a simulation with the theory", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const canvas = page.locator("figure canvas").first();
+  const picture = () =>
+    canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  const slider = page.getByLabel("Rotate the surface");
+  const still = await picture();
+  await slider.focus();
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowRight");
+  await expect.poll(picture).not.toBe(still);
+  const theory = page.getByText(/^Theory /);
+  const before = await theory.textContent();
+  const volatility = page.getByLabel(/Volatility/);
+  await volatility.focus();
+  await page.keyboard.press("End");
+  await expect(theory).not.toHaveText(before!);
+  // 400 finishing values: the sample variance has a relative error near 7%.
+  const number = async (name: RegExp) =>
+    Number((await page.getByText(name).textContent())!.match(/[\d.]+/)![0]);
+  const ratio = (await number(/^Variance /)) / (await number(/^Theory /));
+  expect(ratio).toBeGreaterThan(0.6);
+  expect(ratio).toBeLessThan(1.4);
+});
+
+test("Choose a topic from the home page and the problem list", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator('a[href="/problems?Topic=Probability"]').click();
+  await expect(page).toHaveURL(/Topic=Probability/);
+  const rail = page.getByRole("group", { name: "Topics" });
+  const probability = rail.getByRole("button", { name: /^Probability/ });
+  await expect(probability).toHaveAttribute("aria-pressed", "true");
+  const total = catalog.problems.filter(
+    (p) => p.topic === "probability",
+  ).length;
+  await expect(page.locator(".listing")).toHaveCount(total);
+  await probability.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/problems$/);
+  await expect(page.locator(".listing")).toHaveCount(catalog.problems.length);
+  await page.goto("/");
+  for (const topic of new Set(catalog.problems.map((p) => p.topic))) {
+    const label = topic
+      .replaceAll("_", " ")
+      .replace(/^./, (c) => c.toUpperCase());
+    await expect(
+      page.locator(`a[href="/problems?Topic=${encodeURIComponent(label)}"]`),
+    ).toHaveCount(1);
+  }
 });

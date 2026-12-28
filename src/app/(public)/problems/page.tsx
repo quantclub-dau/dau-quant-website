@@ -11,7 +11,7 @@ export default async function Page({
   const [c, initial] = await Promise.all([catalog(), searchParams]);
   return (
     <>
-      <Title eyebrow="Practice" title="Problem bank">
+      <Title title="Problem bank">
         Work through a question at your own pace. Open a hint when you need a
         nudge, then compare your reasoning with the solution.
       </Title>

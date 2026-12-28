@@ -164,21 +164,6 @@ details:first-of-type {
   gap: 8vw;
   align-items: start;
 }
-.track-list {
-  display: grid;
-  gap: 5px;
-}
-.track-list a {
-  border-left: 2px solid var(--line);
-  padding: 13px 18px;
-  color: var(--muted);
-}
-.track-list a[aria-current],
-.track-list a:hover {
-  color: var(--mint);
-  background: var(--panel);
-  border-color: var(--mint);
-}
 .empty {
   border-left: 2px solid var(--mint);
   padding: 24px 28px;
@@ -366,13 +351,6 @@ details .entry {
   }
   .entry .label {
     grid-column: 1/-1;
-  }
-  .track-list {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .track-list a {
-    font-size: 14px;
-    padding: 12px 8px;
   }
   .about {
     padding: 36px 0;
@@ -586,59 +564,6 @@ details .entry {
     margin-bottom: 28px;
   }
 }
-
-.track-comparison {
-  padding-bottom: 100px;
-}
-.track-comparison h2 {
-  margin: 14px 0 34px;
-}
-.track-comparison > a,
-.comparison-head {
-  display: grid;
-  grid-template-columns: 1fr 1.35fr 1.35fr;
-  gap: 20px;
-  align-items: baseline;
-  border-bottom: 1px solid var(--line);
-  padding: 22px 0;
-}
-.track-comparison > a span,
-.comparison-head {
-  color: var(--muted);
-}
-.track-comparison > a:hover strong {
-  color: var(--mint);
-}
-.track-comparison small {
-  display: none;
-}
-.comparison-head,
-.track-comparison small,
-.catalog-totals dt {
-  font:
-    12px var(--font-jet),
-    monospace;
-  letter-spacing: 0.04em;
-}
-.catalog-totals {
-  display: flex;
-  gap: clamp(14px, 2.3vw, 42px);
-  margin-top: 30px;
-}
-.catalog-totals > div {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 6px;
-}
-.catalog-totals dt {
-  color: var(--muted);
-}
-.catalog-totals dd {
-  font:
-    500 24px var(--font-jet),
-    monospace;
-  color: var(--mint);
-}
 /* Shiki's line spans share a name with the site's flex row utility. */
 .code-sample .line {
   display: inline;
@@ -654,20 +579,4 @@ details .entry {
 [data-theme="light"] .shiki span {
   color: var(--shiki-light) !important;
   background-color: var(--shiki-light-bg) !important;
-}
-@media (max-width: 720px) {
-  .track-comparison > a {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-  .track-comparison small {
-    display: block;
-    margin-bottom: 5px;
-  }
-  .comparison-head {
-    display: none;
-  }
-  .track-comparison {
-    padding-bottom: 68px;
-  }
 }

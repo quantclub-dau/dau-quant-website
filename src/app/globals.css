@@ -14,6 +14,8 @@
   --grid: #9acdda0b;
   --buy: #30c39835;
   --sell: #fa817538;
+  --gold: #f0c36a;
+  --lift: inset 0 1px 0 #ffffff0d, 0 24px 60px -30px #000c;
   --radius: 7px;
   --gutter: 6.4vw;
   --header: 78px;
@@ -31,6 +33,8 @@
   --line: #d5e0df;
   --border: #b1c6c3;
   --grid: #185e5f0c;
+  --gold: #8b5b00;
+  --lift: 0 24px 60px -34px #0b234740;
 }
 * {
   box-sizing: border-box;
@@ -82,7 +86,7 @@ summary:hover,
 .accent,
 .label b,
 em,
-nav [aria-current] {
+#nav [aria-current] {
   color: var(--mint);
 }
 .skip {
@@ -143,10 +147,9 @@ svg.lucide {
 .tools,
 .icon,
 .head,
-nav,
+#nav,
 .brand,
 .label,
-.bench-head,
 .segments,
 .segments button,
 figcaption {
@@ -154,8 +157,7 @@ figcaption {
   align-items: center;
 }
 .line,
-.head,
-.bench-head {
+.head {
   justify-content: space-between;
   gap: 16px;
 }
@@ -253,13 +255,13 @@ header {
 :root[data-theme="light"] .brand-mark {
   background-image: url("/quant-q.png");
 }
-nav {
+#nav {
   gap: clamp(17px, 2vw, 34px);
   font-size: 14px;
   color: var(--muted);
   font-weight: 500;
 }
-nav a {
+#nav a {
   padding: 10px 0;
 }
 .tools .btn {
@@ -414,9 +416,6 @@ figcaption b {
 .bench {
   padding: 68px 0 74px;
 }
-.bench-head {
-  margin-bottom: 28px;
-}
 .segments {
   gap: clamp(18px, 3vw, 40px);
 }
@@ -430,10 +429,6 @@ figcaption b {
 .segments button:hover,
 .segments button[aria-pressed="true"] {
   color: var(--mint);
-}
-.bench-head {
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 14px;
 }
 .experiment {
   display: grid;
@@ -494,32 +489,6 @@ th {
   padding: 8px 4px;
   border-bottom: 1px solid var(--line);
 }
-.index {
-  display: grid;
-  grid-template-columns: 1fr 1.65fr;
-  gap: 38px;
-  border-top: 1px solid var(--line);
-  padding: 70px 0 100px;
-}
-.subjects {
-  margin: 18px 0;
-  max-width: 32ch;
-  line-height: 1.9;
-}
-.index a {
-  display: grid;
-  grid-template-columns: 1fr 2fr auto;
-  gap: 20px;
-  align-items: center;
-  padding: 28px 0;
-  border-bottom: 1px solid var(--line);
-}
-.index a:first-child {
-  padding-top: 0;
-}
-.index p {
-  font-size: 15px;
-}
 footer {
   border-top: 1px solid var(--line);
   background: var(--panel);
@@ -555,7 +524,7 @@ footer {
   :root {
     --gutter: 4vw;
   }
-  nav {
+  #nav {
     font-size: 13px;
     gap: 16px;
   }
@@ -584,10 +553,10 @@ footer {
   .tools {
     gap: 4px;
   }
-  nav {
+  #nav {
     display: none;
   }
-  nav.expanded {
+  #nav.expanded {
     position: absolute;
     inset: 100% 0 auto;
     display: grid;
@@ -599,11 +568,6 @@ footer {
     box-shadow: 0 20px 40px #0004;
     max-height: 80dvh;
     overflow: auto;
-  }
-  .bench-head {
-    flex-direction: column;
-    align-items: start;
-    gap: 24px;
   }
   .experiment {
     grid-template-columns: 1fr 1.3fr;
@@ -629,9 +593,6 @@ footer {
   }
   .foot {
     grid-template-columns: 1.6fr 1fr 1fr 1fr;
-  }
-  .index {
-    grid-template-columns: 1fr;
   }
 }
 @media (max-width: 850px) {
@@ -731,31 +692,12 @@ footer {
   .segments button {
     font-size: clamp(12px, 3.45vw, 15px);
   }
-  .bench-head {
-    gap: 10px;
-    padding-bottom: 0;
-  }
   .experiment {
     padding: 8px 0;
   }
   .chart {
     padding: 10px;
     font-size: 10px;
-  }
-  .bench-head {
-    margin-bottom: 16px;
-  }
-  .index {
-    padding: 44px 0;
-    gap: 28px;
-  }
-  .index a {
-    grid-template-columns: 1fr auto;
-    gap: 8px;
-  }
-  .index p {
-    grid-column: 1/-1;
-    grid-row: 2;
   }
   .foot {
     grid-template-columns: 1fr 1fr;
@@ -803,7 +745,7 @@ footer {
 
   .bench .panel,
   header dialog[open],
-  nav.expanded,
+  #nav.expanded,
   main details[open] > .prose {
     animation: appear 0.2s ease-out;
   }
@@ -836,33 +778,6 @@ footer {
   font-weight: 550;
   font-size: 14px;
 }
-.weekly-line {
-  border-block: 1px solid var(--line);
-  background: var(--panel);
-}
-.weekly-line a {
-  display: grid;
-  grid-template-columns: auto 1fr auto auto;
-  align-items: center;
-  gap: 24px;
-  padding-block: 21px;
-}
-.weekly-line strong {
-  font-size: 20px;
-  font-weight: 560;
-  letter-spacing: -0.03em;
-}
-.weekly-line .label {
-  border-right: 1px solid var(--border);
-  padding-right: 24px;
-}
-.weekly-topic {
-  font-size: 14px;
-  color: var(--muted);
-}
-.weekly-line svg {
-  color: var(--mint);
-}
 .depth {
   position: relative;
   isolation: isolate;
@@ -882,10 +797,10 @@ footer {
   transform-origin: left;
   background: var(--sell);
 }
-nav a {
+#nav a {
   position: relative;
 }
-nav a::after,
+#nav a::after,
 .segments button::after {
   content: "";
   position: absolute;
@@ -898,25 +813,9 @@ nav a::after,
 .segments button::after {
   bottom: -15px;
 }
-nav a:is(:hover, :focus-visible, [aria-current])::after,
+#nav a:is(:hover, :focus-visible, [aria-current])::after,
 .segments button[aria-pressed="true"]::after {
   transform: scaleX(1);
-}
-@media (max-width: 850px) {
-  .weekly-line a {
-    gap: 6px 18px;
-    grid-template-columns: 1fr auto;
-  }
-  .weekly-line .label {
-    padding: 0;
-    border: 0;
-  }
-  .weekly-topic {
-    grid-row: 3;
-  }
-  .weekly-line svg {
-    grid-area: 1 / 2 / 4 / 3;
-  }
 }
 @media (max-width: 620px) {
   .segments button::after {
@@ -926,16 +825,6 @@ nav a:is(:hover, :focus-visible, [aria-current])::after,
     font-size: 13px;
     padding-inline: 2px;
     gap: 4px;
-  }
-  .weekly-line a {
-    padding-block: 16px;
-    row-gap: 2px;
-  }
-  .weekly-line strong {
-    font-size: 19px;
-  }
-  .weekly-topic {
-    font-size: 13px;
   }
   .experiment table {
     font-size: 13px;
@@ -947,18 +836,14 @@ nav a:is(:hover, :focus-visible, [aria-current])::after,
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  nav a::after,
+  #nav a::after,
   .segments button::after {
     transition: transform 0.22s ease-out;
   }
-  :is(.entry, .index a, .weekly-line a, .bench-link, .btn.primary) > svg {
+  :is(.entry, .bench-link, .btn.primary) > svg {
     transition: transform 0.2s ease-out;
   }
-  :is(.entry, .index a, .weekly-line a, .intro .primary):is(
-      :hover,
-      :focus-visible
-    )
-    > svg {
+  :is(.entry, .intro .primary):is(:hover, :focus-visible) > svg {
     transform: translateX(4px);
   }
   .bench-link:is(:hover, :focus-visible) > svg {

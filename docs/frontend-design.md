@@ -35,3 +35,19 @@ Students need the current problem first and a way to check scores after solving.
 For students deciding what to try first, the homepage keeps the interactive surface beside the introduction at 1440px and places it after the two links at 390px. A static strip of subject names occupied the first slot after the introduction. The weekly problem now fills that slot with the title, level and direct link. Admin-edited subjects appear in the study index. The workbench uses text tabs and a rule to leave the charts more room.
 
 The mesh draws along the sampled rows for up to 720 ms. A new set of paths is revealed along the time axis, and depth bars grow from the bid and ask columns. Motion finishes once and respects reduced motion. The podium retains place colours without decorative background waves.
+
+## Interface refresh
+
+Students described the site as too plain. A darker palette with glows and larger cards would have added decoration without saying more about the club. The chosen direction puts computed mathematics where the interface had empty space or repeated text.
+
+- `Figure.tsx` draws one diagram for each problem topic, beside its formula in the homepage atlas and again in the problem list. New topics fall back to a normal curve. The figures come from the maths they illustrate, so change the calculation and not the path data.
+- The hero surface turns by dragging or with its slider. Hovering reads a value from the function shown beside it.
+- The workbench samples 400 paths and compares their final values with the theoretical density. Changing the volatility keeps the same random sample.
+- The roadmap is one shared trunk with three branches. It stacks into four vertical lists on small screens.
+- A problem page keeps the answer, progress and related problems beside the statement on wide screens.
+
+Gold (`--gold`) has two jobs. It marks the weekly problem, and it marks theory or pending states against observed ones. `--lift` belongs to the workbench, the answer panel and overlays. Three bars show difficulty together with the word.
+
+Coordinators get grouped sections in a side column, a page title and a link to the public page. The editor places writing on the left and short settings on the right, with a save bar that stays in view. It suggests a page address from the title, keeps an open preview current and asks before discarding changes.
+
+Put a value shown inside a `<label>` in a `<span>`. An `<output>` takes the label away from its slider.

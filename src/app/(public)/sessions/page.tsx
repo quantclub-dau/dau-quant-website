@@ -26,7 +26,7 @@ export default async function Sessions() {
   }
   return (
     <>
-      <Title eyebrow="Club calendar" title="Sessions">
+      <Title title="Sessions">
         Check upcoming workshops and talks, or revisit the materials from a past
         session.
       </Title>

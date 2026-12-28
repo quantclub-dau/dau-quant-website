@@ -45,7 +45,6 @@ export default function Settings({
   const router = useRouter();
   return (
     <section>
-      <h2>Site settings</h2>
       {(Object.keys(names) as (keyof typeof names)[]).map((key) => {
         const data = initial[key];
         const fields =

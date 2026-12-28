@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight, Rotate3d } from "lucide-react";
 
 const figures = [
   [
@@ -30,56 +30,170 @@ function height(x: number, y: number, index: number) {
     0.42 * bell(0.54, 0.52, 0.43, 0.28)
   );
 }
-// Orthographic projection. Draw far rows first to hide lines behind the peaks.
-async function plot(
-  canvas: HTMLCanvasElement,
+// Turn the surface about its vertical axis, then project it onto the 800 by 560 plot.
+function view(degrees: number) {
+  const t = (degrees * Math.PI) / 180,
+    cos = Math.cos(t),
+    sin = Math.sin(t);
+  return {
+    // Screen depth grows along these directions. Draw from the far side.
+    nearX: 56 * cos + 105 * sin > 0,
+    nearY: 105 * cos - 56 * sin > 0,
+    point(x: number, y: number, z = 0) {
+      const u = x * cos - y * sin,
+        v = x * sin + y * cos;
+      return [408 + 264 * u - 150 * v, 379 + 56 * u + 105 * v - z * 288];
+    },
+  };
+}
+const probes = [
+  [
+    [0.16, -0.16],
+    [-0.53, 0.02],
+  ],
+  [[0, 0]],
+  [[0.78, 0]],
+];
+function surface(
+  ctx: CanvasRenderingContext2D,
   index: number,
-  signal: AbortSignal,
-  animate: boolean,
+  degrees: number,
+  n: number,
+  small: boolean,
 ) {
-  // Keep a clean mesh in the buffer. Only the visible canvas gets the live cross-section.
-  const buffer = document.createElement("canvas");
-  const ctx = buffer.getContext("2d");
-  if (!ctx) return;
   const light = document.documentElement.dataset.theme === "light";
-  const scale = Math.min(
-    2,
-    Math.max(1, (canvas.clientWidth * devicePixelRatio) / 800),
-  );
-  buffer.width = 800 * scale;
-  buffer.height = 560 * scale;
-  ctx.scale(scale, scale);
-  const point = (x: number, y: number, z = 0) =>
-    [408 + 264 * x - 150 * y, 379 + 56 * x + 105 * y - z * 288] as const;
-  function line(
-    a: readonly number[],
-    b: readonly number[],
-    color: string,
-    width = 1,
-  ) {
-    ctx!.beginPath();
-    ctx!.moveTo(a[0], a[1]);
-    ctx!.lineTo(b[0], b[1]);
-    ctx!.lineWidth = width;
-    ctx!.strokeStyle = color;
-    ctx!.stroke();
+  const { point, nearX, nearY } = view(degrees);
+  const at = (i: number) => -1 + (2 * i) / n;
+  function line(a: number[], b: number[], color: string, width = 1) {
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(b[0], b[1]);
+    ctx.lineWidth = width;
+    ctx.strokeStyle = color;
+    ctx.stroke();
   }
   const ink = light ? "12,95,86" : "127,242,212";
   const rgba = (a: number) => "rgba(" + ink + "," + a + ")";
-  for (let i = -12; i <= 12; i++) {
-    const t = i / 10;
-    line(point(t, -1.2), point(t, 1.2), rgba(0.13), 0.8);
-    line(point(-1.2, t), point(1.2, t), rgba(0.13), 0.8);
-  }
-  const small = canvas.clientWidth < 540;
-  const n = small ? 68 : 85;
   const grid = Array.from({ length: n + 1 }, (_, j) =>
-    Array.from({ length: n + 1 }, (_, i) =>
-      height(-1 + (2 * i) / n, -1 + (2 * j) / n, index),
-    ),
+    Array.from({ length: n + 1 }, (_, i) => height(at(i), at(j), index)),
   );
-  const screen = canvas.getContext("2d");
-  if (!screen) return;
+  return {
+    floor() {
+      for (let i = -12; i <= 12; i++) {
+        const t = i / 10;
+        line(point(t, -1.2), point(t, 1.2), rgba(0.13), 0.8);
+        line(point(-1.2, t), point(1.2, t), rgba(0.13), 0.8);
+      }
+    },
+    row(k: number) {
+      const j = nearY ? k : n - 1 - k;
+      for (let q = 0; q < n; q++) {
+        const i = nearX ? q : n - 1 - q;
+        const x = at(i),
+          y = at(j),
+          d = 2 / n;
+        const z = grid[j][i],
+          zx = grid[j][i + 1],
+          zy = grid[j + 1][i];
+        const a = point(x, y, z),
+          b = point(x + d, y, zx),
+          c = point(x, y + d, zy),
+          e = point(x + d, y + d, grid[j + 1][i + 1]);
+        const slope = (zx - z) * (n / 85) * 3;
+        const t = Math.max(0, Math.min(1, z * 0.82 + 0.17 - slope));
+        const edge = Math.min(
+          1,
+          Math.max(0, 1 - Math.max(Math.abs(x), Math.abs(y))) * 6 + 0.06,
+        );
+        ctx.beginPath();
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(b[0], b[1]);
+        ctx.lineTo(e[0], e[1]);
+        ctx.lineTo(c[0], c[1]);
+        ctx.closePath();
+        const fill = light
+          ? [218 - 128 * t, 239 - 25 * t, 234 - 48 * t]
+          : [5 + 4 * t, 26 + 90 * t * t, 33 + 74 * t * t];
+        ctx.fillStyle = "rgba(" + fill.join(",") + "," + edge + ")";
+        ctx.fill();
+        const stroke = light
+          ? "7,115,103"
+          : 36 + t * 98 + "," + (162 + t * 93) + "," + (176 + t * 46);
+        const color = "rgba(" + stroke + "," + edge * (0.49 + 0.5 * t) + ")";
+        line(a, b, color, 0.74 + t * 0.55);
+        line(a, c, color, 0.65 + t * 0.45);
+      }
+    },
+    front(target: CanvasRenderingContext2D, k: number) {
+      const j = nearY ? k : n - k;
+      target.beginPath();
+      for (let i = 0; i <= n; i++) {
+        const [x, y] = point(at(i), at(j), grid[j][i]);
+        target.lineTo(x, y);
+      }
+      target.strokeStyle = light ? "#00665b" : "#acfbea";
+      target.lineWidth = 1.8;
+      target.stroke();
+    },
+    marks() {
+      probes[index].forEach(([x, y], i) => {
+        const z = height(x, y, index),
+          a = point(x, y, z),
+          b = point(x, y, z + (i ? 0.23 : 0.115));
+        ctx.setLineDash([3, 4]);
+        line(a, b, rgba(0.85));
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(a[0], a[1], 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = light ? "#00493d" : "#edfffa";
+        ctx.fill();
+        ctx.font = (small ? "21" : "15") + "px monospace";
+        ctx.fillStyle = rgba(1);
+        ctx.textAlign = "center";
+        ctx.fillText("z = " + z.toFixed(2), b[0], b[1] - 8);
+      });
+    },
+  };
+}
+function size(canvas: HTMLCanvasElement) {
+  return Math.min(
+    2,
+    Math.max(1, (canvas.clientWidth * devicePixelRatio) / 800),
+  );
+}
+// A coarse mesh keeps up with the pointer. The full mesh follows when it stops.
+function turn(canvas: HTMLCanvasElement, index: number, degrees: number) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const scale = size(canvas),
+    n = 42;
+  canvas.width = 800 * scale;
+  canvas.height = 560 * scale;
+  ctx.scale(scale, scale);
+  const s = surface(ctx, index, degrees, n, canvas.clientWidth < 540);
+  s.floor();
+  for (let k = 0; k < n; k++) s.row(k);
+  s.marks();
+}
+async function plot(
+  canvas: HTMLCanvasElement,
+  index: number,
+  degrees: number,
+  signal: AbortSignal,
+  animate: boolean,
+) {
+  const buffer = document.createElement("canvas"),
+    ctx = buffer.getContext("2d"),
+    screen = canvas.getContext("2d");
+  if (!ctx || !screen) return;
+  const scale = size(canvas),
+    small = canvas.clientWidth < 540,
+    n = small ? 68 : 85;
+  buffer.width = 800 * scale;
+  buffer.height = 560 * scale;
+  ctx.scale(scale, scale);
+  const s = surface(ctx, index, degrees, n, small);
+  s.floor();
   const motion = matchMedia("(prefers-reduced-motion: no-preference)");
   const sweep = animate && motion.matches && !document.hidden;
   const began = performance.now();
@@ -89,24 +203,19 @@ async function plot(
     canvas.height = buffer.height;
   }
   const duration = small ? 540 : 720;
-  for (let j = 0; j < n; j++) {
+  for (let k = 0; k < n; k++) {
     if (
       sweep &&
       motion.matches &&
       !document.hidden &&
-      j > 0 &&
-      performance.now() - began < (duration * j) / n
+      k > 0 &&
+      performance.now() - began < (duration * k) / n
     ) {
       screen.clearRect(0, 0, canvas.width, canvas.height);
       screen.drawImage(buffer, 0, 0);
       screen.save();
       screen.scale(scale, scale);
-      screen.beginPath();
-      for (let k = 0; k <= n; k++)
-        screen.lineTo(...point(-1 + (2 * k) / n, -1 + (2 * j) / n, grid[j][k]));
-      screen.strokeStyle = light ? "#00665b" : "#acfbea";
-      screen.lineWidth = 1.8;
-      screen.stroke();
+      s.front(screen, k);
       screen.restore();
       await new Promise<void>((resolve) =>
         requestAnimationFrame(() => resolve()),
@@ -118,80 +227,9 @@ async function plot(
       if (signal.aborted) return;
       start = performance.now();
     }
-    const y = -1 + (2 * j) / n;
-    for (let i = 0; i < n; i++) {
-      const x = -1 + (2 * i) / n,
-        d = 2 / n;
-      const z = grid[j][i],
-        zx = grid[j][i + 1],
-        zy = grid[j + 1][i];
-      const a = point(x, y, z),
-        b = point(x + d, y, zx),
-        c = point(x, y + d, zy),
-        e = point(x + d, y + d, grid[j + 1][i + 1]);
-      const t = Math.max(0, Math.min(1, z * 0.82 + 0.17 - (zx - z) * 3));
-      const edge = Math.min(
-        1,
-        (1 - Math.max(Math.abs(x), Math.abs(y))) * 6 + 0.06,
-      );
-      ctx.beginPath();
-      ctx.moveTo(...a);
-      ctx.lineTo(...b);
-      ctx.lineTo(...e);
-      ctx.lineTo(...c);
-      ctx.closePath();
-      const fill = light
-        ? [218 - 128 * t, 239 - 25 * t, 234 - 48 * t]
-        : [5 + 4 * t, 26 + 90 * t * t, 33 + 74 * t * t];
-      ctx.fillStyle = "rgba(" + fill.join(",") + "," + edge + ")";
-      ctx.fill();
-      const stroke = light
-        ? "7,115,103"
-        : 36 + t * 98 + "," + (162 + t * 93) + "," + (176 + t * 46);
-      const color = "rgba(" + stroke + "," + edge * (0.49 + 0.5 * t) + ")";
-      line(a, b, color, 0.74 + t * 0.55);
-      line(a, c, color, 0.65 + t * 0.45);
-      ctx.fillStyle = rgba(edge * (0.55 + t * 0.4));
-      ctx.fillRect(a[0] - 0.8, a[1] - 0.8, 1.6, 1.6);
-    }
+    s.row(k);
   }
-  const probes = [
-    [
-      [0.16, -0.16],
-      [-0.53, 0.02],
-      [0.54, 0.52],
-    ],
-    [
-      [0, 0],
-      [-0.72, -0.27],
-      [0.77, 0],
-    ],
-    [
-      [0.78, 0],
-      [-0.65, 0],
-      [0.1, 0.68],
-    ],
-  ][index];
-  probes.slice(0, index ? 1 : 2).forEach(([x, y], i) => {
-    const z = height(x, y, index),
-      a = point(x, y, z),
-      b = point(x, y, z + (i ? 0.23 : 0.115));
-    ctx.setLineDash([3, 4]);
-    line(a, b, rgba(0.85));
-    ctx.setLineDash([]);
-    ctx.beginPath();
-    ctx.arc(...a, 8, 0, Math.PI * 2);
-    ctx.strokeStyle = rgba(0.55);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(...a, 3.5, 0, Math.PI * 2);
-    ctx.fillStyle = light ? "#00493d" : "#edfffa";
-    ctx.fill();
-    ctx.font = (small ? "21" : "15") + "px monospace";
-    ctx.fillStyle = rgba(1);
-    ctx.textAlign = "center";
-    ctx.fillText("z = " + z.toFixed(2), b[0], b[1] - 8);
-  });
+  s.marks();
   if (!sweep) {
     canvas.width = buffer.width;
     canvas.height = buffer.height;
@@ -199,15 +237,33 @@ async function plot(
   screen.clearRect(0, 0, canvas.width, canvas.height);
   screen.drawImage(buffer, 0, 0);
 }
-export default function Field() {
-  const [index, set] = useState(0);
-  const canvas = useRef<HTMLCanvasElement>(null);
+const wrap = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180;
+type Reading = { left: number; top: number; text: string };
+export default function Field({ formulas }: { formulas: ReactNode[] }) {
+  const [index, set] = useState(0),
+    [degrees, rotate] = useState(0),
+    [reading, read] = useState<Reading>();
+  const canvas = useRef<HTMLCanvasElement>(null),
+    angle = useRef(0),
+    grab = useRef<{ x: number; from: number }>(undefined),
+    redraw = useRef(() => {});
   useEffect(() => {
-    let task: AbortController | undefined;
+    let task: AbortController | undefined,
+      frame = 0,
+      settle = 0;
     const draw = (animate = false) => {
       task?.abort();
       task = new AbortController();
-      void plot(canvas.current!, index, task.signal, animate);
+      void plot(canvas.current!, index, angle.current, task.signal, animate);
+    };
+    redraw.current = () => {
+      task?.abort();
+      cancelAnimationFrame(frame);
+      clearTimeout(settle);
+      frame = requestAnimationFrame(() =>
+        turn(canvas.current!, index, angle.current),
+      );
+      settle = window.setTimeout(draw, 160);
     };
     draw(true);
     const refresh = () => draw();
@@ -220,37 +276,116 @@ export default function Field() {
     mq.addEventListener("change", refresh);
     return () => {
       task?.abort();
+      cancelAnimationFrame(frame);
+      clearTimeout(settle);
       mq.removeEventListener("change", refresh);
       obs.disconnect();
     };
   }, [index]);
+  function spin(to: number) {
+    angle.current = wrap(to);
+    rotate(Math.round(angle.current));
+    read(undefined);
+    redraw.current();
+  }
+  // Read the surface nearest the pointer, preferring the side facing the viewer.
+  function probe(clientX: number, clientY: number) {
+    const box = canvas.current!.getBoundingClientRect();
+    const px = ((clientX - box.left) / box.width) * 800,
+      py = ((clientY - box.top) / box.height) * 560;
+    const { point } = view(angle.current);
+    let best: { x: number; y: number; z: number; depth: number } | undefined;
+    for (let i = -31; i <= 31; i++)
+      for (let j = -31; j <= 31; j++) {
+        const x = i / 32,
+          y = j / 32,
+          z = height(x, y, index),
+          p = point(x, y, z);
+        if (Math.hypot(p[0] - px, p[1] - py) > 11) continue;
+        const depth = point(x, y)[1];
+        if (!best || depth > best.depth) best = { x, y, z, depth };
+      }
+    if (!best) return read(undefined);
+    const [left, top] = point(best.x, best.y, best.z);
+    read({
+      left: left / 8,
+      top: top / 5.6,
+      text:
+        "f(" +
+        best.x.toFixed(2) +
+        ", " +
+        best.y.toFixed(2) +
+        ") = " +
+        best.z.toFixed(2),
+    });
+  }
+  function choose(next: number) {
+    read(undefined);
+    set(next);
+  }
   return (
     <figure className="field">
-      <canvas
-        ref={canvas}
-        width={800}
-        height={560}
-        role="img"
-        aria-label={figures[index].join(". ")}
-      />
+      <div className="plot">
+        <canvas
+          ref={canvas}
+          width={800}
+          height={560}
+          role="img"
+          aria-label={figures[index].join(". ")}
+          onPointerDown={(e) => {
+            grab.current = { x: e.clientX, from: angle.current };
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={(e) => {
+            if (grab.current)
+              spin(grab.current.from - (e.clientX - grab.current.x) * 0.45);
+            else if (e.pointerType === "mouse") probe(e.clientX, e.clientY);
+          }}
+          onPointerUp={() => (grab.current = undefined)}
+          onPointerCancel={() => (grab.current = undefined)}
+          onPointerLeave={() => read(undefined)}
+        />
+        {reading && (
+          <span
+            className="reading"
+            aria-hidden
+            style={{ left: reading.left + "%", top: reading.top + "%" }}
+          >
+            {reading.text}
+          </span>
+        )}
+      </div>
       <figcaption>
-        <button
-          className="icon"
-          aria-label="Previous figure"
-          onClick={() => set((index + 2) % 3)}
-        >
-          <ChevronLeft />
-        </button>
-        <span aria-live="polite">
-          <b>FIG. 0{index + 1}</b> {figures[index][0]}
-        </span>
-        <button
-          className="icon"
-          aria-label="Next figure"
-          onClick={() => set((index + 1) % 3)}
-        >
-          <ChevronRight />
-        </button>
+        <div className="figure-name">
+          <button
+            className="icon"
+            aria-label="Previous figure"
+            onClick={() => choose((index + 2) % 3)}
+          >
+            <ChevronLeft />
+          </button>
+          <span aria-live="polite">{figures[index][0]}</span>
+          <button
+            className="icon"
+            aria-label="Next figure"
+            onClick={() => choose((index + 1) % 3)}
+          >
+            <ChevronRight />
+          </button>
+        </div>
+        {formulas[index]}
+        <label className="spin">
+          <Rotate3d size={17} aria-hidden />
+          <input
+            type="range"
+            min={-180}
+            max={180}
+            value={degrees}
+            aria-label="Rotate the surface"
+            aria-valuetext={degrees + " degrees"}
+            onChange={(e) => spin(+e.target.value)}
+          />
+        </label>
       </figcaption>
     </figure>
   );

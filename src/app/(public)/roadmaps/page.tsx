@@ -1,5 +1,5 @@
 import Link from "next/link";
-import TrackComparison from "@/components/TrackComparison";
+import TrackMap from "@/components/TrackMap";
 import { Title, Entry, Empty } from "@/components/Editorial";
 import { catalog } from "@/lib/catalog";
 import { tracks } from "@/lib/schema";
@@ -19,14 +19,17 @@ export default async function Roadmaps({
   const steps = c.roadmap_steps.filter((s) => s.track === active);
   return (
     <>
-      <Title title="Learning roadmaps" eyebrow="Study">
+      <Title title="Learning roadmaps">
         Start with the mathematical core or choose a role. Each step pairs a
         hands-on exercise with suggested reading.
       </Title>
-      <div className="wrap inner split">
-        <aside>
-          <h2>Choose a track</h2>
-          <div className="track-list">
+      <section className="wrap map-section" aria-label="All tracks">
+        <TrackMap steps={c.roadmap_steps} active={active} />
+      </section>
+      <div className="wrap inner track-detail">
+        <div className="track-head">
+          <h2 id="track">{tracks[active]}</h2>
+          <div className="track-tabs">
             {Object.entries(tracks).map(([key, v]) => (
               <Link
                 key={key}
@@ -38,14 +41,13 @@ export default async function Roadmaps({
               </Link>
             ))}
           </div>
-        </aside>
-        <div>
-          <h2 id="track">{tracks[active]}</h2>
+        </div>
+        <div className="steps">
           {steps.length ? (
             steps.map((s, i) => (
               <details key={active + i} open={i === 0}>
                 <summary>
-                  <span className="label">Phase {s.phase_number}</span>
+                  <span className="phase">{s.phase_number}</span>
                   {s.title}
                 </summary>
                 <MathText>{s.objectives_md}</MathText>
@@ -72,7 +74,6 @@ export default async function Roadmaps({
           </Link>
         </div>
       </div>
-      <TrackComparison steps={c.roadmap_steps} />
     </>
   );
 }

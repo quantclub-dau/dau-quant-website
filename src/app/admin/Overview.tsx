@@ -29,7 +29,6 @@ export async function Management({
     const changes = await history(account, deleted);
     return (
       <section>
-        <h2>Activity</h2>
         <div className="actions mb-5">
           <Link
             className={"btn small " + (!deleted ? "primary" : "")}
@@ -64,7 +63,7 @@ export async function Management({
             </div>
           ))
         ) : (
-          <p className="mt-5">No matching changes yet.</p>
+          <p className="blank">No matching changes yet.</p>
         )}
       </section>
     );
@@ -105,7 +104,9 @@ async function Overview({ account }: { account: Account }) {
       </section>
     );
   const now = new Date().toISOString();
-  const [reviews, radar, dates, deadlines, scheduled, changes] =
+  const live = (table: string) =>
+    db.from(table).select("id", { count: "exact", head: true });
+  const [reviews, radar, dates, deadlines, scheduled, changes, shown] =
     await Promise.all([
       Promise.all(
         writerSections.map(async (section) => {
@@ -144,8 +145,16 @@ async function Overview({ account }: { account: Account }) {
         .order("published_at")
         .limit(5),
       history(account),
+      Promise.all([
+        live("sessions").eq("published", true),
+        live("radar_items").eq("status", "active"),
+        live("league_rounds").eq("published", true),
+        live("problems").eq("published", true),
+        live("blog_posts").eq("published", true),
+        live("resources").eq("published", true),
+      ]),
     ]);
-  if ([radar, dates, deadlines, scheduled].some((r) => r.error))
+  if ([radar, dates, deadlines, scheduled, ...shown].some((r) => r.error))
     throw Error("Unable to load the overview");
   const pending = [
     { section: "radar", count: radar.count ?? 0 },
@@ -173,75 +182,104 @@ async function Overview({ account }: { account: Account }) {
   ]
     .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
     .slice(0, 5);
+  const site = [
+    ["sessions", "Sessions"],
+    ["radar", "Radar listings"],
+    ["league", "League rounds"],
+    ["problems", "Problems"],
+    ["research", "Articles"],
+    ["resources", "Resources"],
+  ].map(([path, label], i) => ({ path, label, count: shown[i].count ?? 0 }));
   return (
     <section className="overview">
-      <h2>
-        Needs review <em>{pending.reduce((n, r) => n + r.count, 0)}</em>
-      </h2>
-      {pending.length ? (
-        pending.map((r) => (
-          <Link
-            key={r.section}
-            className="ledger-row"
-            href={"/admin/" + r.section + "?view=review"}
-          >
-            <strong>
-              {readable(r.section)} · {r.count}
-            </strong>
-            <ArrowRight size={18} />
-          </Link>
-        ))
-      ) : (
-        <p>All submissions have been reviewed.</p>
-      )}
-      <div className="actions my-6">
+      <div className="quick">
         <Link className="btn small primary" href="/admin/sessions?new=1">
           Add session
         </Link>
         <Link className="btn small" href="/admin/research?new=1">
           Write article
         </Link>
-        <Link className="btn small" href="/admin/league">Manage league</Link>
         <Link className="btn small" href="/admin/problems?new=1">
           Add problem
         </Link>
+        <Link className="btn small" href="/admin/league">
+          Manage league
+        </Link>
       </div>
-      <h2>Coming up</h2>
-      {agenda.length ? (
-        agenda.map((item) => (
-          <Link
-            className="ledger-row"
-            href={"/admin/" + item.path}
-            key={item.title + item.at}
-          >
-            <div>
-              <small>
-                {item.label} · {stamp(item.at)}
-              </small>
-              <strong>{item.title}</strong>
-            </div>
-            <ArrowRight size={18} />
-          </Link>
-        ))
-      ) : (
-        <p>No upcoming sessions, deadlines or scheduled articles.</p>
-      )}
-      <h2>Latest changes</h2>
-      {!changes.length && <p>No changes recorded yet.</p>}
-      {changes.slice(0, 4).map((c) => (
-        <div className="ledger-row" key={c.id}>
-          <div>
-            <small>
-              {readable(c.entity)} · {c.event.toLowerCase()} ·{" "}
-              {stamp(c.changed_at)}
-            </small>
-            <strong>{c.label}</strong>
+      <div className="desk">
+        <div className="desk-block">
+          <h2>
+            Needs review <em>{pending.reduce((n, r) => n + r.count, 0)}</em>
+          </h2>
+          {pending.length ? (
+            pending.map((r) => (
+              <Link
+                key={r.section}
+                className="ledger-row"
+                href={"/admin/" + r.section + "?view=review"}
+              >
+                <strong>
+                  {readable(r.section)} · {r.count}
+                </strong>
+                <ArrowRight size={18} />
+              </Link>
+            ))
+          ) : (
+            <p>All submissions have been reviewed.</p>
+          )}
+        </div>
+        <div className="desk-block">
+          <h2>Coming up</h2>
+          {agenda.length ? (
+            agenda.map((item) => (
+              <Link
+                className="ledger-row"
+                href={"/admin/" + item.path}
+                key={item.title + item.at}
+              >
+                <div>
+                  <small>
+                    {item.label} · {stamp(item.at)}
+                  </small>
+                  <strong>{item.title}</strong>
+                </div>
+                <ArrowRight size={18} />
+              </Link>
+            ))
+          ) : (
+            <p>No upcoming sessions, deadlines or scheduled articles.</p>
+          )}
+        </div>
+        <div className="desk-block">
+          <h2>Live on the site</h2>
+          <div className="stock">
+            {site.map((s) => (
+              <Link key={s.path} href={"/admin/" + s.path}>
+                <span>{s.label}</span>
+                <b>{s.count || "None yet"}</b>
+              </Link>
+            ))}
           </div>
         </div>
-      ))}
-      <Link href="/admin/activity" className="accent mt-4">
-        View history and restore entries →
-      </Link>
+        <div className="desk-block">
+          <h2>Latest changes</h2>
+          {!changes.length && <p>No changes recorded yet.</p>}
+          {changes.slice(0, 4).map((c) => (
+            <div className="ledger-row" key={c.id}>
+              <div>
+                <small>
+                  {readable(c.entity)} · {c.event.toLowerCase()} ·{" "}
+                  {stamp(c.changed_at)}
+                </small>
+                <strong>{c.label}</strong>
+              </div>
+            </div>
+          ))}
+          <Link href="/admin/activity" className="accent mt-4">
+            View history and restore entries
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }
